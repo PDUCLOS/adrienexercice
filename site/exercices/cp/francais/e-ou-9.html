@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>e ou 9 · CP</title>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* e ou 9 : lettre ou chiffre ? tracé, sens, contexte, chasse */
+:root{
+  --bg:#f6f3ec; --panel:#ffffff; --ink:#1f2328; --muted:#6b6f76; --line:#d9d4c7; --chip:#efeadf;
+  --b:#1971c2; --b-soft:#e7f1fc; --d:#e8590c; --d-soft:#fff0e6;
+  --ok:#d3f9d8; --ok-ink:#2b8a3e; --err:#ffe3e3; --err-ink:#c92a2a; --accent:#0c8599; --on-accent:#ffffff;
+  --shadow:0 2px 10px rgba(0,0,0,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1b1d21; --panel:#26292e; --ink:#eceef1; --muted:#a3a8b0; --line:#3a3e45; --chip:#33373d;
+    --b:#4dabf7; --b-soft:#1d2d3d; --d:#ff922b; --d-soft:#3a2a1c;
+    --ok:#1e3a26; --ok-ink:#8ce99a; --err:#4a1f22; --err-ink:#ffa8a8; --accent:#22b8cf;
+    --shadow:0 2px 10px rgba(0,0,0,.4); color-scheme:dark;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Andika",system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;
+  display:flex;flex-direction:column;min-height:100vh;padding-block:12px 20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header h1{font-size:22px;margin:0 auto 0 0}
+.home,.pill{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;background:var(--chip);font-weight:700;font-size:17px;text-decoration:none;color:inherit}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--chip);border-radius:12px;padding:4px}
+.seg button{padding:8px 12px;border-radius:9px;font-size:16px;font-weight:700;background:transparent}
+.seg button.on{background:var(--panel);box-shadow:var(--shadow)}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.6vh,24px);padding-top:10px;width:min(100%,1000px);margin:0 auto}
+.stars{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:clamp(20px,3.6vw,30px)}
+.stars span{opacity:.2}.stars span.on{opacity:1}.stars span.cur{opacity:.6}
+.consigne{font-size:clamp(18px,2.6vw,24px);color:var(--muted);margin:0;text-align:center}
+.consigne b{color:var(--ink);font-size:1.4em}
+/* Endroit / envers */
+.glyphe{background:var(--panel);border-radius:28px;box-shadow:var(--shadow);width:clamp(180px,32vh,280px);height:clamp(180px,32vh,280px);display:flex;align-items:center;justify-content:center;
+  font-size:clamp(130px,24vh,210px);font-weight:700;line-height:1}
+.glyphe span{display:inline-block}
+.glyphe .miroir{transform:scaleX(-1)}
+.glyphe .tete{transform:rotate(180deg)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2.4vw,24px);width:min(100%,720px)}
+.duo button{border-radius:24px;padding:clamp(14px,2.6vh,24px) 10px;font-size:clamp(24px,3.4vw,34px);font-weight:700;box-shadow:var(--shadow);background:var(--panel);border:4px solid var(--line)}
+.duo button.ok,.tile.ok,.choix button.ok{background:var(--ok);color:var(--ok-ink);border-color:var(--ok-ink)}
+.duo button.bad,.tile.bad,.choix button.bad{background:var(--err);color:var(--err-ink);border-color:var(--err-ink);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+/* Chasse */
+.grille{display:grid;gap:clamp(6px,1.2vw,12px);width:min(100%,900px)}
+.tile{background:var(--panel);border:3px solid var(--line);border-radius:16px;aspect-ratio:1/1;font-size:clamp(34px,6vh,60px);font-weight:700;box-shadow:var(--shadow);max-width:100%}
+.tile.ok{transform:scale(.92)}
+.compteur{font-size:20px;font-weight:700}
+/* b ou d */
+.carte{background:var(--panel);border-radius:28px;box-shadow:var(--shadow);padding:clamp(12px,2.6vh,24px) clamp(20px,4vw,44px);display:flex;flex-direction:column;align-items:center;gap:4px}
+.pic{font-size:clamp(90px,17vh,160px);line-height:1}
+.mot{font-size:clamp(46px,7vw,76px);font-weight:700;letter-spacing:.02em}
+.trou{display:inline-block;min-width:.9em;text-align:center;border-bottom:6px solid var(--accent);color:var(--accent)}
+.choix{display:flex;gap:clamp(10px,2vw,20px);justify-content:center;flex-wrap:wrap}
+.choix button{width:clamp(90px,15vh,130px);height:clamp(90px,15vh,130px);border-radius:24px;font-size:clamp(56px,10vh,90px);font-weight:700;background:var(--panel);border:4px solid var(--line);box-shadow:var(--shadow)}
+.cb{color:var(--b)}.cd{color:var(--d)}
+/* astuces */
+.astuce{background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:16px 20px;font-size:clamp(18px,2.4vw,22px);max-width:760px;display:none}
+.astuce.on{display:block}
+.astuce p{margin:.3em 0}
+.astuce .big{font-size:1.8em;font-weight:700}
+.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.end{text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.end h2{font-size:clamp(30px,5vw,44px);margin:0}
+.big{font-size:clamp(50px,9vw,80px);font-weight:700}
+.go{background:var(--accent);color:var(--on-accent);padding:18px 30px;border-radius:18px;font-size:26px;font-weight:700;box-shadow:var(--shadow)}
+.hint{color:var(--muted);font-size:15px;text-align:center;margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* signes dessinés en SVG, sur les lignes d'écriture : on voit que le e est petit et que le 9 est grand */
+.sv{display:block;width:100%;height:100%}
+.sv .l{stroke:var(--line);stroke-width:1.2}
+.sv .l.mid{stroke-dasharray:3 3}
+.sv .g{fill:none;stroke:var(--ink);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.sv .g.anim{stroke-dasharray:1;stroke-dashoffset:1;animation:trace var(--dur,3s) linear forwards}
+.sv .dot{fill:var(--ok-ink)}
+@keyframes trace{to{stroke-dashoffset:0}}
+.glyphe.sv-box{padding:10px}
+.cl{color:var(--b)}.cn{color:var(--d)}
+.sens4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.6vw,16px);width:min(100%,820px)}
+.sens4 button{background:var(--panel);border:4px solid var(--line);border-radius:22px;aspect-ratio:1/1.05;box-shadow:var(--shadow);padding:6px}
+.sens4 button.ok{background:var(--ok);border-color:var(--ok-ink)}
+.sens4 button.bad{background:var(--err);border-color:var(--err-ink);animation:shake .35s}
+.reps{display:flex;gap:clamp(12px,3vw,30px);flex-wrap:wrap;justify-content:center}
+.rep{background:var(--panel);border-radius:22px;box-shadow:var(--shadow);padding:12px 16px;width:min(100%,340px);display:flex;gap:12px;align-items:center}
+.rep .mini{width:90px;height:100px;flex:none}
+.rep p{margin:0;font-size:clamp(16px,2.2vw,20px)}
+.intro{font-size:clamp(18px,2.6vw,24px);margin:0;text-align:center}
+.phr{font-size:clamp(40px,6.5vw,68px);font-weight:700;text-align:center;line-height:1.3}
+.tile.t9{font-size:clamp(34px,6vh,60px)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.sv .g.anim{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../../../index.html#cp">← CP</a>
+  <h1>🔢 e ou 9 ?</h1>
+  <div class="seg" role="group" aria-label="Activité" id="modes">
+    <button data-m="tri" class="on">🔤 Lettre ou chiffre ?</button>
+    <button data-m="trace">✏️ Devine le tracé</button>
+    <button data-m="sens">🔄 À l'endroit</button>
+    <button data-m="complete">📝 Complète</button>
+    <button data-m="chasse">🔍 Chasse</button>
+  </div>
+</header>
+<main id="main"></main>
+<script src="../../../assets/reglages.js?v=7"></script>
+<script src="../../../assets/illus.js?v=7"></script>
+<script>
+const KEY = "cp-e9-v1";
+const $ = s => document.querySelector(s);
+const lsGet = k => { try { return localStorage.getItem(k) } catch(e) { return null } };
+const lsSet = (k,v) => { try { localStorage.setItem(k,v) } catch(e) {} };
+const rnd = n => Math.floor(Math.random()*n);
+const pick = a => a[rnd(a.length)];
+const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]] } return a };
+function speak(t){ Reglages.parler(t,"consigne") }
+function buzz(){ try{ navigator.vibrate&&navigator.vibrate(15) }catch(e){} }
+
+const R = Reglages.init({ key: KEY, onChange: () => demarre && setMode(mode), niveaux: {
+  facile: "Seulement e et 9. Le tracé est lent. Phrases courtes avec image.",
+  moyen: "e, 9, et aussi 6 et a (ils ont aussi un rond).",
+  difficile: "e, 9, 6, a, q et g : toutes les formes rondes. Tracé rapide." } });
+const T = () => R().questions;
+const niv = () => R().niveau;
+const SIGNES = () => niv()==="facile" ? ["e","9"] : niv()==="moyen" ? ["e","9","6","a"] : ["e","9","6","a","q","g"];
+const CHIFFRE = c => /\d/.test(c);
+
+/* Tracés dans une boîte 100 × 112 : ligne du haut y=14, ligne du milieu y=46, ligne de base y=80, sous la ligne jusqu'à 108.
+   d = chemin (dans l'ordre où on écrit), cy = centre du signe (pour le retourner sur place), x/y = point de départ */
+const G = {
+  e:{d:"M30 64 H70 C70 52 62 46 50 46 C38 46 30 54 30 63 C30 74 38 80 50 80 C58 80 65 77 69 71", cy:63, x:30, y:64},
+  "9":{d:"M67 24 C64 17 58 14 50 14 C40 14 32 22 32 32 C32 42 40 50 50 50 C60 50 68 42 68 32 L68 80", cy:47, x:67, y:24},
+  "6":{d:"M66 18 C62 15 57 14 52 14 C38 14 32 34 32 56 C32 72 40 80 50 80 C60 80 68 73 68 63 C68 53 60 46 50 46 C40 46 32 53 32 62", cy:47, x:66, y:18},
+  a:{d:"M67 54 C64 49 58 46 50 46 C40 46 33 54 33 63 C33 73 40 80 50 80 C59 80 67 73 67 63 M67 46 L67 80", cy:63, x:67, y:54},
+  q:{d:"M67 54 C64 49 58 46 50 46 C40 46 33 54 33 63 C33 73 40 80 50 80 C59 80 67 73 67 63 M67 46 L67 106", cy:76, x:67, y:54},
+  g:{d:"M67 54 C64 49 58 46 50 46 C40 46 33 54 33 63 C33 73 40 80 50 80 C59 80 67 73 67 63 M67 46 L67 96 C67 104 60 108 50 108 C43 108 37 105 34 101", cy:77, x:67, y:54}
+};
+/* forme : "" normal, "miroir", "tete" (tête en bas), "les2" */
+function svg(c, o={}){
+  const g=G[c], f=o.forme||"";
+  const tr = f==="miroir" ? "translate(100 0) scale(-1 1)" : f==="tete" ? "rotate(180 50 "+g.cy+")" : f==="les2" ? "translate(0 "+(2*g.cy)+") scale(1 -1)" : "";
+  return '<svg class="sv" viewBox="0 0 100 112" aria-label="'+(f?"signe":c)+'">' +
+    '<line class="l" x1="2" x2="98" y1="14" y2="14"/><line class="l mid" x1="2" x2="98" y1="46" y2="46"/><line class="l" x1="2" x2="98" y1="80" y2="80"/>' +
+    '<g transform="'+tr+'">' +
+    '<path class="g'+(o.anim?" anim":"")+'" pathLength="1" d="'+g.d+'"'+(o.anim?' style="--dur:'+o.anim+'s"':'')+'/>' +
+    (o.depart?'<circle class="dot" cx="'+g.x+'" cy="'+g.y+'" r="7"/>':'') + '</g></svg>';
+}
+
+const NOM = { e:"e", "9":"neuf", "6":"six", a:"a", q:"q", g:"g" };
+const EXPL = {
+  e:"Le e est une petite lettre : un trait vers la droite, puis on tourne par en haut.",
+  "9":"Le 9 est un grand chiffre : d'abord un rond en haut, comme un ballon, puis la ficelle descend tout droit.",
+  "6":"Le 6 est un grand chiffre : on part d'en haut, on descend, et le rond est en bas.",
+  a:"Le a est une petite lettre : un rond, puis un petit bâton collé à droite, posé sur la ligne.",
+  q:"Le q est une lettre : un rond posé sur la ligne, et le bâton descend sous la ligne.",
+  g:"Le g est une lettre : un rond, et la queue descend sous la ligne et tourne, comme un hameçon."
+};
+const ASTUCE = '<div class="astuce" id="astuce"><p><b class="cl">e</b> : une <b>petite</b> lettre, entre les deux lignes du bas. On commence au <b>milieu</b> par un trait ➡️, puis on s\'enroule.</p>' +
+  '<p><b class="cn">9</b> : un <b>grand</b> chiffre. Un ballon 🎈 en haut, puis la ficelle qui descend jusqu\'à la ligne.</p>' +
+  '<p>Les <b>lettres</b> vont dans les <b>mots</b> (le, je, cheval). Les <b>chiffres</b> vont dans les <b>nombres</b> (9 ans, 19, 9 + 1).</p></div>';
+function boutonAstuce(){ const b=$("#bAst"); if(b) b.onclick=()=>$("#astuce").classList.toggle("on") }
+const OUTILS = '<div class="tools"><button class="pill" id="bAst">💡 Astuce</button></div>' + ASTUCE;
+
+let mode="tri", jeu, demarre=false;
+function etoiles(){ return '<div class="stars">'+Array.from({length:T()},(_,i)=>'<span class="'+(i<jeu.tour?(jeu.res[i]?"on":""):(i===jeu.tour?"cur":""))+'">⭐</span>').join("")+'</div>' }
+function suivant(ok, delai){ Reglages.stop(); jeu.res[jeu.tour]=ok; jeu.tour++; setTimeout(()=>jeu.tour>=T()?fin():ACT[mode](), delai||1100) }
+function fin(){
+  const T_=T(), n=jeu.res.filter(Boolean).length, k=KEY+"-best-"+mode+"-"+niv(), best=Math.max(n,+(lsGet(k)||0)); lsSet(k,best);
+  const msg = n===T_ ? "Parfait ! 🎉" : n>=T_*.7 ? "Très bien !" : n>=T_/2 ? "Bien !" : "On continue !";
+  $("#main").innerHTML='<div class="end"><h2>'+msg+'</h2><div class="big">'+n+' / '+T_+' ⭐</div><p class="hint">Réussis du premier coup · Record : '+best+' / '+T_+'</p><button class="go" id="bAgain">▶ Rejouer</button></div>';
+  $("#bAgain").onclick=()=>setMode(mode);
+}
+function rater(b){ b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad") }
+function errSigne(choisi, bon){ Reglages.parler("Non, ça c'est un "+NOM[bon]+". "+EXPL[bon], "erreur") }
+
+const ACT = {
+  /* 1. LETTRE OU CHIFFRE ? */
+  tri(){
+    const c = jeu.neuf(() => pick(SIGNES()));
+    const bon = CHIFFRE(c) ? "n" : "l"; let essai=0;
+    $("#main").innerHTML = etoiles() + '<p class="consigne">Est-ce une <b>lettre</b> ou un <b>chiffre</b> ?</p>' +
+      '<div class="glyphe sv-box">'+svg(c)+'</div>' +
+      '<div class="duo"><button data-v="l">🔤 Une lettre</button><button data-v="n">🔢 Un chiffre</button></div>' + OUTILS;
+    boutonAstuce();
+    const btns=[...document.querySelectorAll(".duo button")];
+    const montrer=()=>btns.forEach(x=>{ x.disabled=true; if(x.dataset.v===bon) x.classList.add("ok") });
+    Reglages.chrono(()=>{ montrer(); suivant(false,1800) });
+    btns.forEach(b=>b.onclick=()=>{ if(b.dataset.v===bon){ buzz(); montrer(); Reglages.parler(NOM[c],"succes"); suivant(essai===0,1100) }
+      else { essai++; rater(b); Reglages.parler("Non, c'est "+(bon==="n"?"un chiffre":"une lettre")+". "+EXPL[c],"erreur") } });
+  },
+  /* 2. DEVINE LE TRACÉ : le signe se dessine, on le reconnaît au départ du crayon */
+  trace(){
+    const sig = SIGNES(), c = jeu.neuf(() => pick(sig));
+    const dur = niv()==="facile" ? 4 : niv()==="moyen" ? 3 : 2.2; let essai=0, t0=Date.now();
+    $("#main").innerHTML = etoiles() + '<p class="consigne">Regarde le crayon. <b>Qu\'est-ce qu\'il écrit ?</b></p>' +
+      '<div class="glyphe sv-box" id="gl">'+svg(c,{anim:dur,depart:true})+'</div>' +
+      '<div class="choix">'+shuffle(sig.slice()).map(s=>'<button data-c="'+s+'" class="'+(CHIFFRE(s)?"cn":"cl")+'">'+s+'</button>').join("")+'</div>' +
+      '<div class="tools"><button class="pill" id="bRe">🔁 Revoir</button><button class="pill" id="bAst">💡 Astuce</button></div>' + ASTUCE;
+    boutonAstuce();
+    const rejouer=(lent)=>{ $("#gl").innerHTML=svg(c,{anim:lent?dur*1.6:dur,depart:true}) };
+    $("#bRe").onclick=()=>rejouer(false);
+    const btns=[...document.querySelectorAll(".choix button")];
+    Reglages.chrono(()=>{ btns.forEach(x=>{ x.disabled=true; if(x.dataset.c===c) x.classList.add("ok") }); suivant(false,1800) });
+    btns.forEach(b=>b.onclick=()=>{
+      if(b.dataset.c===c){ buzz(); btns.forEach(x=>{ x.disabled=true; if(x===b) x.classList.add("ok") }); $("#gl").innerHTML=svg(c,{depart:true});
+        Reglages.parler((Date.now()-t0<dur*1000?"Tu l'as deviné avant la fin ! ":"")+NOM[c],"succes"); suivant(essai===0,1500) }
+      else { essai++; rater(b); errSigne(b.dataset.c,c); rejouer(true) } });
+  },
+  /* 3. À L'ENDROIT : 4 dessins, un seul est bien écrit */
+  sens(){
+    const c = jeu.neuf(() => pick(niv()==="facile" ? ["e","9"] : SIGNES()));
+    const formes = shuffle(niv()==="facile" ? ["","miroir","tete"] : ["","miroir","tete","les2"]); let essai=0;
+    $("#main").innerHTML = etoiles() + '<p class="consigne">Touche le <b>'+c+'</b> bien écrit</p>' +
+      '<div class="sens4" style="grid-template-columns:repeat('+formes.length+',minmax(0,1fr))">'+formes.map(f=>'<button data-f="'+f+'">'+svg(c,{forme:f})+'</button>').join("")+'</div>' + OUTILS;
+    boutonAstuce();
+    setTimeout(()=>Reglages.parler("Touche le "+NOM[c]+" bien écrit.","consigne"),300);
+    const btns=[...document.querySelectorAll(".sens4 button")];
+    const montrer=()=>btns.forEach(x=>{ x.disabled=true; if(x.dataset.f==="") x.classList.add("ok") });
+    Reglages.chrono(()=>{ montrer(); suivant(false,1800) });
+    const POURQUOI = { miroir:"Celui-là est retourné comme dans un miroir.", tete:"Celui-là a la tête en bas.", les2:"Celui-là est à l'envers." };
+    btns.forEach(b=>b.onclick=()=>{ if(b.dataset.f===""){ buzz(); montrer(); suivant(essai===0,1200) }
+      else { essai++; rater(b); const DEV = { "9":{tete:"un 6"}, "6":{tete:"un 9"}, q:{miroir:"un p",tete:"un b",les2:"un d"} }, d2 = (DEV[c]||{})[b.dataset.f];
+        const six = d2 ? " Regarde : comme ça, le "+NOM[c]+" devient "+d2+" !" : "";
+        Reglages.parler("Non. "+POURQUOI[b.dataset.f]+six+" "+EXPL[c],"erreur") } });
+  },
+  /* 4. COMPLÈTE : dans un mot il faut une lettre, dans un nombre un chiffre */
+  complete(){
+    const liste = PHR.filter(p => niv()==="facile" ? p.f : true);
+    const p = jeu.neuf(() => pick(liste), x => x.t); let essai=0;
+    const choix = niv()==="difficile" && p.c3 ? shuffle(["e","9",p.c3]) : ["e","9"];
+    $("#main").innerHTML = etoiles() + '<p class="consigne">Il manque <b>e</b> ou <b>9</b> ?</p>' +
+      '<div class="carte">'+(p.e?'<div class="pic">'+p.e+'</div>':'')+'<div class="phr">'+p.t.replace("_",'<span class="trou" id="trou">?</span>')+'</div></div>' +
+      '<div class="choix">'+choix.map(s=>'<button data-c="'+s+'" class="'+(CHIFFRE(s)?"cn":"cl")+'">'+s+'</button>').join("")+'</div>' +
+      '<div class="tools"><button class="pill" id="bSay">🔊 Écouter</button><button class="pill" id="bAst">💡 Astuce</button></div>' + ASTUCE;
+    boutonAstuce();
+    $("#bSay").onclick=()=>speak(p.dit); setTimeout(()=>Reglages.parler(p.dit,"consigne"),300);
+    const btns=[...document.querySelectorAll(".choix button")];
+    const montrer=()=>{ $("#trou").textContent=p.c; btns.forEach(x=>{ x.disabled=true; if(x.dataset.c===p.c) x.classList.add("ok") }) };
+    Reglages.chrono(()=>{ montrer(); suivant(false,1800) });
+    btns.forEach(b=>b.onclick=()=>{ if(b.dataset.c===p.c){ buzz(); montrer(); suivant(essai===0,1300) }
+      else { essai++; rater(b); Reglages.parler(CHIFFRE(p.c) ? "Non : ici c'est un nombre, il faut un chiffre, le 9. "+p.dit : "Non : ici c'est un mot, il faut une lettre, le e. "+p.dit,"erreur") } });
+  },
+  /* 5. CHASSE : toucher tous les e (ou tous les 9) */
+  chasse(){
+    const n=niv(), cible = jeu.tour%2 ? "9" : "e";
+    const pieges = SIGNES().filter(x=>x!==cible);
+    const total = n==="facile" ? 12 : n==="moyen" ? 20 : 30, nb = Math.round(total*.35), cols = total===12?4:total===20?5:6;
+    const cases = shuffle([...Array(nb).fill(cible), ...Array.from({length:total-nb},()=>pick(pieges))]);
+    let trouves=0, erreurs=0;
+    $("#main").innerHTML = etoiles() + '<p class="consigne">Touche tous les <b class="'+(CHIFFRE(cible)?"cn":"cl")+'">'+cible+'</b> ('+(CHIFFRE(cible)?"le chiffre neuf":"la lettre e")+')</p>' +
+      '<div class="grille" style="grid-template-columns:repeat('+cols+',minmax(0,1fr));max-width:'+(cols*120)+'px">'+cases.map(c=>'<button class="tile t9" data-c="'+c+'">'+c+'</button>').join("")+'</div>' +
+      '<div class="tools"><span class="pill compteur" id="cpt">0 / '+nb+'</span><button class="pill" id="bAst">💡 Astuce</button></div>' + ASTUCE;
+    boutonAstuce();
+    setTimeout(()=>Reglages.parler("Touche tous les "+(CHIFFRE(cible)?"neuf":"e"),"consigne"),300);
+    Reglages.chrono(()=>{ document.querySelectorAll(".tile").forEach(t=>{ t.disabled=true; if(t.dataset.c===cible) t.classList.add("ok") }); suivant(false,1800) });
+    document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>{
+      if (t.dataset.c===cible){ t.classList.add("ok"); t.disabled=true; buzz(); trouves++; $("#cpt").textContent=trouves+" / "+nb;
+        if (trouves===nb){ document.querySelectorAll(".tile").forEach(x=>x.disabled=true); suivant(erreurs===0,1200) } }
+      else { erreurs++; rater(t); Reglages.parler("Non, ça c'est un "+NOM[t.dataset.c]+". "+EXPL[cible],"erreur") }
+    });
+  }
+};
+/* t = texte avec _ ; c = la bonne réponse ; dit = ce que dit la tablette ; f = niveau facile ; c3 = 3e choix en difficile */
+const PHR = [
+  {t:"l_ chat",c:"e",e:"🐱",dit:"le chat",f:1},{t:"j_ lis",c:"e",e:"📖",dit:"je lis",f:1},{t:"ch_val",c:"e",e:"🐴",dit:"cheval",f:1},
+  {t:"m_lon",c:"e",e:"🍈",dit:"melon",f:1},{t:"c_rise",c:"e",e:"🍒",dit:"cerise",f:1},{t:"r_nard",c:"e",e:"🦊",dit:"renard",f:1},
+  {t:"f_nêtre",c:"e",e:"🪟",dit:"fenêtre",f:1},{t:"p_tit",c:"e",e:"🐭",dit:"petit",f:1},{t:"ch_min",c:"e",e:"🛤️",dit:"chemin"},
+  {t:"_ ballons",c:"9",e:"🎈",dit:"neuf ballons",f:1},{t:"J'ai _ ans.",c:"9",e:"🎂",dit:"J'ai neuf ans.",f:1},{t:"_ étoiles",c:"9",e:"⭐",dit:"neuf étoiles",f:1},
+  {t:"8 + 1 = _",c:"9",e:"➕",dit:"huit plus un égale neuf",f:1},{t:"10 − 1 = _",c:"9",e:"➖",dit:"dix moins un égale neuf"},
+  {t:"1_",c:"9",e:"🔢",dit:"dix-neuf",c3:"6"},{t:"2_",c:"9",e:"🔢",dit:"vingt-neuf",c3:"6"},{t:"_0",c:"9",e:"🔢",dit:"quatre-vingt-dix",c3:"6"},
+  {t:"l_ lit",c:"e",e:"🛏️",dit:"le lit",c3:"a"},{t:"d_main",c:"e",e:"📅",dit:"demain",c3:"a"},{t:"s_crète",c:"e",e:"🤫",dit:"secrète",c3:"a"},
+  {t:"Le bus _ part.",c:"9",e:"🚌",dit:"Le bus neuf part.",c3:"6"},{t:"Il a _ billes.",c:"9",e:"🔵",dit:"Il a neuf billes.",c3:"6"},
+  {t:"m_rci",c:"e",e:"🙏",dit:"merci",c3:"a"},{t:"j_ saute",c:"e",e:"🤸",dit:"je saute",c3:"a"}
+];
+
+function accueil(){
+  $("#main").innerHTML = '<p class="intro">Le <b class="cl">e</b> et le <b class="cn">9</b> se ressemblent. Voici comment les reconnaître :</p>' +
+    '<div class="reps"><div class="rep"><div class="mini">'+svg("e",{depart:true})+'</div><p><b class="cl">e</b> : une <b>lettre</b>, <b>petite</b>. On part du milieu ➡️ et on s\'enroule.</p></div>' +
+    '<div class="rep"><div class="mini">'+svg("9",{depart:true})+'</div><p><b class="cn">9</b> : un <b>chiffre</b>, <b>grand</b>. Un ballon 🎈 en haut, et la ficelle descend.</p></div></div>' +
+    '<button class="go" id="bGo">▶ Commencer</button><p class="hint">Le point vert montre où le crayon commence.</p>';
+  $("#bGo").onclick=()=>{ demarre=true; setMode(mode) };
+}
+function setMode(m){
+  mode=m; Reglages.stop(); try{ speechSynthesis.cancel() }catch(e){}
+  document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+  if(!demarre){ accueil(); return }
+  jeu={ tour:0, res:[], neuf:Reglages.sansDoublon() }; ACT[m]();
+}
+document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+setMode("tri");
+</script>
+</body>
+</html>
