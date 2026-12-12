@@ -15,9 +15,10 @@
     niveau:    { titre:"Niveau", choix:[["facile","🙂 Facile"],["moyen","😃 Moyen"],["difficile","🔥 Difficile"]] },
     questions: { titre:"Nombre de questions", choix:[[5,"5"],[10,"10"],[15,"15"],[20,"20"]] },
     chrono:    { titre:"Temps pour répondre", choix:[[0,"Pas de chrono"],[20,"20 s"],[10,"10 s"],[6,"6 s"]] },
-    son:       { titre:"Voix de la tablette", choix:[["erreur","🔊 Seulement si erreur"],["toujours","🔊 Toujours"],["jamais","🔇 Jamais"]] }
+    son:       { titre:"Voix de la tablette", choix:[["erreur","🔊 Seulement si erreur"],["toujours","🔊 Toujours"],["jamais","🔇 Jamais"]] },
+    auto:      { titre:"Niveau qui monte tout seul", choix:[[1,"🚀 Oui (2 parties presque parfaites)"],[0,"Non"]] }
   };
-  const DEFAUT = { niveau:"moyen", questions:10, chrono:0, son:"erreur" };
+  const DEFAUT = { niveau:"moyen", questions:10, chrono:0, son:"erreur", auto:1, reussites:0 };
   let key, etat, niveaux, onChange, champs = null, timer = null;
 
   const css = `
@@ -63,7 +64,7 @@
     const ov = document.createElement("div"); ov.className = "rg-ov";
     const dessiner = () => {
       ov.innerHTML = '<div class="rg-box" role="dialog" aria-label="Réglages"><h2>⚙️ Réglages</h2>' +
-        Object.entries(OPTIONS).filter(([k]) => !champs || champs.includes(k)).map(([k,o]) => '<div class="rg-sec"><b>'+o.titre+'</b><div class="rg-row">' +
+        Object.entries(OPTIONS).filter(([k]) => !champs || champs.includes(k) || (k==="auto" && champs.includes("niveau"))).map(([k,o]) => '<div class="rg-sec"><b>'+o.titre+'</b><div class="rg-row">' +
           o.choix.map(([v,l]) => '<button type="button" data-k="'+k+'" data-v="'+v+'" class="'+(String(brouillon[k])===String(v)?"on":"")+'">'+l+'</button>').join("") +
           '</div>' + (k==="niveau" && niveaux ? '<p class="rg-aide">'+(niveaux[brouillon.niveau]||"")+'</p>' : '') + '</div>').join("") +
         '<button type="button" class="rg-ok" id="rgOk">✓ Valider et rejouer</button></div>';
@@ -71,7 +72,7 @@
         const o = OPTIONS[b.dataset.k].choix.find(c => String(c[0])===b.dataset.v);
         brouillon[b.dataset.k] = o[0]; dessiner();
       });
-      ov.querySelector("#rgOk").onclick = () => { etat = brouillon; sauver(); maj(); ov.remove(); onChange && onChange() };
+      ov.querySelector("#rgOk").onclick = () => { if (brouillon.niveau !== etat.niveau) brouillon.reussites = 0; etat = brouillon; sauver(); maj(); ov.remove(); onChange && onChange() };
     };
     ov.onclick = e => { if (e.target===ov) { ov.remove(); onChange && onChange() } };
     dessiner(); document.body.appendChild(ov);
@@ -116,15 +117,46 @@
   }
   function surveiller(){
     const main = document.querySelector("main"); if (!main) return;
-    new MutationObserver(ajuster).observe(main, { childList:true, subtree:true, characterData:true });
+    new MutationObserver(() => { ajuster(); bilanAuto() }).observe(main, { childList:true, subtree:true, characterData:true });
     window.addEventListener("resize", ajuster);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
     ajuster();
   }
 
+  /* Niveau qui monte tout seul : à l'écran de fin (« 9 / 10 ⭐ »), une partie réussie à 90 % ou plus compte.
+     Deux de suite au même niveau → niveau au-dessus pour la prochaine partie. Une partie ratée remet le compte à zéro. */
+  const ORDRE = ["facile","moyen","difficile"];
+  function bilanAuto(){
+    const fin = document.querySelector("main .end"); if (!fin || fin.dataset.rgVu) return;
+    fin.dataset.rgVu = "1";
+    const m = (fin.textContent || "").match(/(\d+)\s*\/\s*(\d+)\s*⭐/); if (!m) return;
+    const n = +m[1], total = +m[2]; if (!total || (champs && !champs.includes("niveau"))) return;
+    etat.reussites = n/total >= .9 ? (etat.reussites||0) + 1 : 0;
+    const i = ORDRE.indexOf(etat.niveau);
+    if (etat.auto && etat.reussites >= 2 && i >= 0 && i < 2) {
+      etat.niveau = ORDRE[i+1]; etat.reussites = 0; maj();
+      const p = document.createElement("p"); p.className = "rg-monte";
+      p.textContent = "🚀 Bravo ! Tu passes au niveau " + nomNiveau() + " !";
+      p.style.cssText = "font-size:clamp(20px,3vw,28px);font-weight:700;margin:0;color:var(--ok-ink,#2b8a3e)";
+      fin.insertBefore(p, fin.children[1] || null);
+      parler("Bravo ! Tu passes au niveau " + nomNiveau().replace(/^\S+\s/, "") + " !", "consigne");
+    } else if (etat.auto && etat.reussites === 1 && i < 2) {
+      const p = document.createElement("p"); p.className = "rg-aide";
+      p.textContent = "Encore une partie comme ça et le niveau monte ! 🚀";
+      fin.appendChild(p);
+    }
+    sauver();
+  }
+
   function init(o){
     key = o.key + "-reglages"; niveaux = o.niveaux; onChange = o.onChange; champs = o.champs || null;
     etat = charger();
+    try {
+      if (/\/francais\//.test(location.pathname) && !localStorage.getItem(key+"-montee1")) {
+        if (etat.niveau === "facile") { etat.niveau = "moyen"; sauver() }
+        localStorage.setItem(key+"-montee1", "1");
+      }
+    } catch(x) {}
     if (!document.getElementById("rg-css")) { const s = document.createElement("style"); s.id = "rg-css"; s.textContent = css; document.head.appendChild(s) }
     bouton(); surveiller();
     return () => etat;

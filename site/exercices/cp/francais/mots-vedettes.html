@@ -104,7 +104,7 @@ td.w{font-weight:700;font-size:20px;white-space:nowrap}
   </div>
 </header>
 <main id="main"></main>
-<script src="../../../assets/reglages.js?v=7"></script>
+<script src="../../../assets/reglages.js?v=8"></script>
 <script src="../../../assets/illus.js?v=7"></script>
 <script>
 /*
@@ -129,6 +129,26 @@ const MOTS_DEPART = [
   { mot:"dans",    phrase:"Le poisson est ___ l'eau.",           leurres:["pour","et"] },
   { mot:"est",     phrase:"La tarte ___ sur le plat.",           leurres:["et","c'est"] },
   { mot:"et",      phrase:"Papa ___ maman.",                     leurres:["est","sur"] },
+  /* liste de la classe (décembre) */
+  { mot:"mon",       phrase:"Je joue avec ___ chien.",                  leurres:["ton","son"] },
+  { mot:"ton",       phrase:"Tu as mis ___ bonnet ?",                   leurres:["mon","son"] },
+  { mot:"son",       phrase:"Léo range ___ vélo.",                      leurres:["mon","sous"] },
+  { mot:"ne ... pas", phrase:"Le chat ___ dort ___.",                   leurres:["le ... pas","ne ... la"] },
+  { mot:"à",         phrase:"Je vais ___ l'école.",                     leurres:["a","au"] },
+  { mot:"au",        phrase:"Léo va ___ parc.",                         leurres:["à","où"] },
+  { mot:"devant",    phrase:"Le chien attend ___ la porte.",            leurres:["dans","sous"] },
+  { mot:"sous",      phrase:"Le chat dort ___ la table.",               leurres:["sur","son"] },
+  { mot:"près",      phrase:"La maison est ___ du lac.",                leurres:["très","pour"] },
+  { mot:"très",      phrase:"La girafe est ___ grande.",                leurres:["près","tout"] },
+  { mot:"tout",      phrase:"Léo a mangé ___ le gâteau.",               leurres:["très","sous"] },
+  { mot:"mais",      phrase:"Il fait froid, ___ le soleil brille.",     leurres:["et","mon"] },
+  { mot:"qui",       phrase:"___ a mangé ma pomme ?",                   leurres:["que","où"] },
+  { mot:"que",       phrase:"Je sais ___ tu es là.",                    leurres:["qui","où"] },
+  { mot:"où",        phrase:"___ est mon chat ?",                       leurres:["ou","qui"] },
+  { mot:"nous",      phrase:"Papa et moi, ___ allons au marché.",       leurres:["vous","tout"] },
+  { mot:"vous",      phrase:"Les enfants, ___ venez ?",                 leurres:["nous","sous"] },
+  { mot:"je suis",   phrase:"___ content !",                            leurres:["tu es","il y a"] },
+  { mot:"tu es",     phrase:"Léo, ___ très fort !",                     leurres:["je suis","c'est"] },
   /* mots outils du manuel, leçons 44 à 50 et « Je fais le point 4 » */
   { mot:"ici",       phrase:"Viens ___, Léo !",                         leurres:["jamais","sans"] },
   { mot:"quand",     phrase:"Je mets mon bonnet ___ il fait froid.",    leurres:["pourquoi","ici"] },
@@ -164,7 +184,26 @@ const PHRASES_EN_PLUS = {
   "sur":["La tasse est ___ la table.","Le chat dort ___ le lit."],
   "dans":["Le poisson nage ___ l'eau.","Le stylo est ___ la trousse."],
   "est":["Le ciel ___ bleu.","Papi ___ dans le jardin."],
-  "et":["Léo ___ Lila jouent.","J'ai un chat ___ un chien."]
+  "et":["Léo ___ Lila jouent.","J'ai un chat ___ un chien."],
+  "mon":["C'est ___ ballon.","___ papa est grand."],
+  "ton":["C'est ___ livre ?","Range ___ pull, Léo."],
+  "son":["Lila lave ___ chat.","Papi lit ___ journal."],
+  "ne ... pas":["Je ___ vois ___ le chat.","Léo ___ mange ___ de soupe."],
+  "à":["Le vélo est ___ Léo.","Je dis bonjour ___ mamie."],
+  "au":["Je joue ___ ballon.","Papa va ___ travail."],
+  "devant":["Le bus passe ___ l'école.","Léo est assis ___ moi."],
+  "sous":["Le chien est ___ le lit.","Il pleut, je suis ___ le parapluie."],
+  "près":["Le chat dort ___ du feu.","J'habite ___ de l'école."],
+  "très":["Le soleil est ___ chaud.","Ce gâteau est ___ bon."],
+  "tout":["Il a ___ rangé.","___ le monde est là."],
+  "mais":["Je cours vite, ___ Léo court plus vite.","Il est petit, ___ il est fort."],
+  "qui":["___ est là ?","C'est le chat ___ dort."],
+  "que":["Je crois ___ il pleut.","Papa dit ___ c'est l'heure."],
+  "où":["___ vas-tu ?","Je sais ___ est la clé."],
+  "nous":["___ jouons au parc.","Maman et moi, ___ lisons."],
+  "vous":["___ êtes là ?","Est-ce que ___ avez faim ?"],
+  "je suis":["___ dans le jardin.","___ grand maintenant."],
+  "tu es":["___ mon ami.","Lila, ___ où ?"]
 };
 const R = Reglages.init({ key: KEY, onChange: () => setMode(mode), niveaux: {
   facile: "Lire : 3 mots · Écrire : le mot reste affiché, pas de lettre piège · Comprendre : 2 mots au choix.",
@@ -181,9 +220,16 @@ const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
 function speak(t){ try{ const u=new SpeechSynthesisUtterance(t); u.lang="fr-FR"; u.rate=.8; speechSynthesis.cancel(); speechSynthesis.speak(u) }catch(e){} }
 function buzz(){ try{ navigator.vibrate&&navigator.vibrate(15) }catch(e){} }
 
+/* « ne ... pas » : chaque morceau va dans son trou */
+const morceaux = w => w.split(" ... ");
+function remplir(phrase, w){ const p=morceaux(w); return p.length===2 && phrase.split("___").length===3 ? phrase.replace("___",p[0]).replace("___",p[1]) : phrase.replace("___",w) }
+function montrerMot(w, forme){ const p=morceaux(w), t=document.querySelector("#trou"), t2=document.querySelector(".trou2");
+  t.textContent=forme(p[0]); t.classList.add("ok"); if (t2){ t2.textContent=p[1]||w; t2.classList.add("ok") } else if (p.length===2) t.textContent=forme(w) }
 /* ----- données : liste de mots (modifiable) + réussites par mot ----- */
 let mots = (()=>{ try{ const l=JSON.parse(lsGet(KEY+"-liste")); return Array.isArray(l)&&l.length?l:MOTS_DEPART.slice() }catch(e){ return MOTS_DEPART.slice() } })();
 /* une seule fois : ajouter à une liste déjà personnalisée les nouveaux mots de départ (manuel leçons 44-50) */
+/* une seule fois : ajouter les mots de la liste de la classe (décembre) */
+try{ if(!lsGet(KEY+"-fusion3")){ const ont=new Set(mots.map(m=>m.mot.toLowerCase())); MOTS_DEPART.forEach(m=>{ if(!ont.has(m.mot.toLowerCase())) mots.push(m) }); lsSet(KEY+"-liste",JSON.stringify(mots)); lsSet(KEY+"-fusion3","1"); lsSet(KEY+"-fusion2","1") } }catch(e){}
 try{ if(!lsGet(KEY+"-fusion2")){ const ont=new Set(mots.map(m=>m.mot.toLowerCase())); MOTS_DEPART.forEach(m=>{ if(!ont.has(m.mot.toLowerCase())) mots.push(m) }); lsSet(KEY+"-liste",JSON.stringify(mots)); lsSet(KEY+"-fusion2","1") } }catch(e){}
 let stats = (()=>{ try{ return JSON.parse(lsGet(KEY+"-stats"))||{} }catch(e){ return {} } })();
 const saveMots = () => lsSet(KEY+"-liste", JSON.stringify(mots));
@@ -242,7 +288,7 @@ const ACT = {
   /* ÉCRIRE : on montre le mot, on le cache, l'enfant le reconstruit avec les lettres */
   ecrire(){
     const m=jeu.liste[jeu.tour]; jeu.essai=0;
-    const chars=[...m.mot], fixe=c=>c===" "||c==="'";
+    const chars=[...m.mot], fixe=c=>c===" "||c==="'"||c===".";
     const lettres=chars.filter(c=>!fixe(c));
     const extra=shuffle("aeilnoprstu".split("").filter(c=>!lettres.includes(c))).slice(0,NIV().pieges);
     const tuiles=shuffle([...lettres,...extra]);
@@ -252,7 +298,7 @@ const ACT = {
       '<div class="slot" id="slot"></div><div class="tiles">'+tuiles.map((c,i)=>'<button class="tile" data-i="'+i+'">'+esc(c)+'</button>').join("")+'</div>'+
       '<div class="tools"><button class="pill" id="bSay">🔊 Écouter</button><button class="pill" id="bPeek">👀 Revoir le mot</button><button class="pill" id="bClear">↩ Effacer</button></div>';
     const draw=()=>{ let k=0; $("#slot").innerHTML=chars.map(c=>{
-      if (fixe(c)) return '<span class="fix">'+(c==="'"?"'":"&nbsp;")+'</span>';
+      if (fixe(c)) return '<span class="fix">'+(c==="'"?"'":c==="."?".":"&nbsp;")+'</span>';
       const idx=tape[k++]; return idx!==undefined?'<span class="f">'+esc(tuiles[idx])+'</span>':'<span></span>';
     }).join("") };
     const reset=()=>{ tape=[]; document.querySelectorAll(".tile").forEach(t=>t.classList.remove("used")); draw() };
@@ -271,7 +317,8 @@ const ACT = {
       if (tape.length===lettres.length){ $("#slot").classList.add("ok"); Reglages.parler(m.mot, "succes"); document.querySelectorAll(".tile").forEach(x=>x.disabled=true); suivant(jeu.essai===0) }
     });
   },
-  /* COMPRENDRE : une phrase à trou, on choisit le bon mot vedette */
+  /* COMPRENDRE : une phrase à trou, on choisit le bon mot vedette.
+     Un mot en deux morceaux (« ne ... pas ») va dans une phrase à deux trous. */
   comprendre(){
     const avec=mots.filter(x=>x.phrase&&x.phrase.includes("___"));
     const m0=jeu.liste[jeu.tour]; jeu.essai=0;
@@ -284,14 +331,14 @@ const ACT = {
     if (leurres.length<nl) leurres=leurres.concat(shuffle(avec.map(x=>x.mot).filter(w=>w.toLowerCase()!==m.mot.toLowerCase()&&!leurres.map(l=>l.toLowerCase()).includes(w.toLowerCase()))).slice(0,nl-leurres.length));
     const choix=shuffle([forme(m.mot),...leurres.map(forme)]);
     $("#main").innerHTML=etoiles()+'<p class="consigne">Quel mot va dans la phrase ?</p>'+
-      '<div class="phrase">'+esc(m.phrase).replace("___",'<span class="trou" id="trou">?</span>')+'</div>'+
+      '<div class="phrase">'+esc(m.phrase).replace("___",'<span class="trou" id="trou">?</span>').replace(/___/g,'<span class="trou trou2">?</span>')+'</div>'+
       '<div class="cards">'+choix.map(w=>'<button class="card" data-w="'+esc(w)+'">'+esc(w)+'</button>').join("")+'</div>'+
       '<div class="tools"><button class="pill" id="bSay">🔊 Lire la phrase</button></div>';
-    $("#bSay").onclick=()=>speak(m.phrase.replace("___","hmm"));
+    $("#bSay").onclick=()=>speak(m.phrase.replace(/___/g,"hmm"));
     const btns=[...document.querySelectorAll(".card")];
-    btns.forEach(b=>b.onclick=()=>marquer(btns,b,b.dataset.w===forme(m.mot),()=>{ const t=$("#trou"); t.textContent=forme(m.mot); t.classList.add("ok"); Reglages.parler(m.phrase.replace("___",m.mot), "succes") },
-      x=>"Non. "+m.phrase.replace("___",x.dataset.w)+" Ça ne va pas. Relis la phrase et cherche encore."));
-    Reglages.chrono(()=>{ jeu.essai=1; const t=$("#trou"); t.textContent=forme(m.mot); t.classList.add("ok"); btns.forEach(x=>{ x.disabled=true; if(x.dataset.w===forme(m.mot)) x.classList.add("ok") }); suivant(false) });
+    btns.forEach(b=>b.onclick=()=>marquer(btns,b,b.dataset.w===forme(m.mot),()=>{ montrerMot(m.mot,forme); Reglages.parler(remplir(m.phrase,m.mot), "succes") },
+      x=>"Non. "+remplir(m.phrase,x.dataset.w)+" Ça ne va pas. Relis la phrase et cherche encore."));
+    Reglages.chrono(()=>{ jeu.essai=1; montrerMot(m.mot,forme); btns.forEach(x=>{ x.disabled=true; if(x.dataset.w===forme(m.mot)) x.classList.add("ok") }); suivant(false) });
   },
   /* MES MOTS : ajouter / retirer des mots, voir où en est l'enfant */
   parents(){
