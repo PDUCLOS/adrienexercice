@@ -102,6 +102,13 @@ window.HISTOIRES = [
   { id:"note", niveau:"difficile", titre:"La no·te de Ni·na", scene:{fond:"maison", haut:"📝", bas:"👧👨🐀🥧"},
     lignes:["Ni·na a un pa·pier pour pa·pa.", "Sur le pa·pier, il y a u·ne no·te :", "« Pa·pa, la tar·te est sur le pla[t]. Pas pour le ra[t] ! »", "Pa·pa li[t] la no·te. Il ri[t].", "Il y a un ra[t] sur le pla[t] !", "La tar·te est par·tie. Pa·pa et Ni·na ri[ent]."],
     questions:[ {q:"Pour qui est le papier ?", r:["pour papa","pour le rat","pour Léo"]}, {q:"Où est la tarte d'après la note ?", r:["sur le plat","dans la tasse","sur l'île"]}, {q:"Qui a pris la tarte ?", r:["le rat","papa","Nina"]} ] },
+  /* ---------------- LEÇON 24 : bl, fl, pl (histoires écrites pour le site) ---------------- */
+  { id:"plume-bleue", niveau:"moyen", titre:"La plu·me bleu·e", scene:{fond:"mer", haut:"☀️", bas:"👧🪶🦀"},
+    lignes:["Lé·a trou·ve u·ne plu·me bleu·e sur le sa·ble.", "C'est la plu·me d'un oi·seau ?", "El·le la po·se sur sa ta·ble.", "A·vec la plu·me, el·le é·cri[t] u·ne fa·ble.", "C'est for·mi·da·ble !"],
+    questions:[ {q:"Où Léa trouve la plume ?", r:["sur le sable","sur la table","dans la flamme"]}, {q:"De quelle couleur est la plume ?", r:["bleue","blanche","rouge"]}, {q:"Qu'écrit Léa avec la plume ?", r:["une fable","une liste","un livre"]} ] },
+  { id:"buffle-flute", niveau:"difficile", titre:"Le bu·ffle et la flu·te", scene:{fond:"jour", haut:"☀️", bas:"🦬🌳🌸🐦"},
+    lignes:["Dans la plai·ne, un bu·ffle se pro·mè·ne.", "Il trou·ve u·ne flu·te sous un pla·ta·ne.", "Il souf·fle très fort : quel brui[t] pé·ni·ble !", "Les fleurs trem·blent, le blé se plie.", "Un pe·ti[t] oi·seau lui di[t] : « Souf·fle dou·ce·ment ! »", "Le bu·ffle es·saie… C'est ma·gni·fi·que !"],
+    questions:[ {q:"Où le buffle trouve la flute ?", r:["sous un platane","dans le sable","sur la table"]}, {q:"Pourquoi le bruit est pénible ?", r:["il souffle trop fort","il pleut","la flute est cassée"]}, {q:"Qui aide le buffle ?", r:["un petit oiseau","une abeille","Léa"]} ] },
   /* ---------------- D'APRÈS LE MANUEL (leçons 44 à 50) : ge/gui, s = z, ion, eil/ill, y, gn, ien/oin ---------------- */
   { id:"manege", niveau:"difficile", titre:"Le ma·nè·ge", scene:{fond:"jour", haut:"🎠", bas:"👧🦒🎸"},
     lignes:["I·ci, il y a un ma·nè·ge.", "Li·la mon·te sur u·ne gi·ra·fe.", "Sa ma·man jou·e de la gui·ta·re.", "Un pi·geon se po·se sur la ca·ge.", "Li·la ri[t] : el·le a·dore le ma·nè·ge !"],

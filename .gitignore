@@ -8,3 +8,6 @@
 .env*
 !.env.example
 .cloudflare/
+manuel/
+ANALYSE-ADRIEN.md
+PROMPT-APPLICATION.md
