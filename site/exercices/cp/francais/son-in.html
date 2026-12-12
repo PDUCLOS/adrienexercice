@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Le son in · CP</title>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Le son [in] et ses écritures : in, im, ain, aim, ein, un — et le piège in / i·ne */
+:root{
+  --bg:#f6f3ec; --panel:#ffffff; --ink:#1f2328; --muted:#6b6f76; --line:#d9d4c7; --chip:#efeadf;
+  --b:#1971c2; --b-soft:#e7f1fc; --d:#e8590c; --d-soft:#fff0e6;
+  --ok:#d3f9d8; --ok-ink:#2b8a3e; --err:#ffe3e3; --err-ink:#c92a2a; --accent:#0c8599; --on-accent:#ffffff;
+  --shadow:0 2px 10px rgba(0,0,0,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1b1d21; --panel:#26292e; --ink:#eceef1; --muted:#a3a8b0; --line:#3a3e45; --chip:#33373d;
+    --b:#4dabf7; --b-soft:#1d2d3d; --d:#ff922b; --d-soft:#3a2a1c;
+    --ok:#1e3a26; --ok-ink:#8ce99a; --err:#4a1f22; --err-ink:#ffa8a8; --accent:#22b8cf;
+    --shadow:0 2px 10px rgba(0,0,0,.4); color-scheme:dark;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Andika",system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;
+  display:flex;flex-direction:column;min-height:100vh;padding-block:12px 20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header h1{font-size:22px;margin:0 auto 0 0}
+.home,.pill{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;background:var(--chip);font-weight:700;font-size:17px;text-decoration:none;color:inherit}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--chip);border-radius:12px;padding:4px}
+.seg button{padding:8px 12px;border-radius:9px;font-size:16px;font-weight:700;background:transparent}
+.seg button.on{background:var(--panel);box-shadow:var(--shadow)}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.6vh,24px);padding-top:10px;width:min(100%,1000px);margin:0 auto}
+.stars{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:clamp(20px,3.6vw,30px)}
+.stars span{opacity:.2}.stars span.on{opacity:1}.stars span.cur{opacity:.6}
+.consigne{font-size:clamp(18px,2.6vw,24px);color:var(--muted);margin:0;text-align:center}
+.consigne b{color:var(--ink);font-size:1.4em}
+/* Endroit / envers */
+.glyphe{background:var(--panel);border-radius:28px;box-shadow:var(--shadow);width:clamp(180px,32vh,280px);height:clamp(180px,32vh,280px);display:flex;align-items:center;justify-content:center;
+  font-size:clamp(130px,24vh,210px);font-weight:700;line-height:1}
+.glyphe span{display:inline-block}
+.glyphe .miroir{transform:scaleX(-1)}
+.glyphe .tete{transform:rotate(180deg)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2.4vw,24px);width:min(100%,720px)}
+.duo button{border-radius:24px;padding:clamp(14px,2.6vh,24px) 10px;font-size:clamp(24px,3.4vw,34px);font-weight:700;box-shadow:var(--shadow);background:var(--panel);border:4px solid var(--line)}
+.duo button.ok,.tile.ok,.choix button.ok{background:var(--ok);color:var(--ok-ink);border-color:var(--ok-ink)}
+.duo button.bad,.tile.bad,.choix button.bad{background:var(--err);color:var(--err-ink);border-color:var(--err-ink);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+/* Chasse */
+.grille{display:grid;gap:clamp(6px,1.2vw,12px);width:min(100%,900px)}
+.tile{background:var(--panel);border:3px solid var(--line);border-radius:16px;aspect-ratio:1/1;font-size:clamp(34px,6vh,60px);font-weight:700;box-shadow:var(--shadow);max-width:100%}
+.tile.ok{transform:scale(.92)}
+.compteur{font-size:20px;font-weight:700}
+/* b ou d */
+.carte{background:var(--panel);border-radius:28px;box-shadow:var(--shadow);padding:clamp(12px,2.6vh,24px) clamp(20px,4vw,44px);display:flex;flex-direction:column;align-items:center;gap:4px}
+.pic{font-size:clamp(90px,17vh,160px);line-height:1}
+.mot{font-size:clamp(46px,7vw,76px);font-weight:700;letter-spacing:.02em}
+.trou{display:inline-block;min-width:.9em;text-align:center;border-bottom:6px solid var(--accent);color:var(--accent)}
+.choix{display:flex;gap:clamp(10px,2vw,20px);justify-content:center;flex-wrap:wrap}
+.choix button{width:clamp(90px,15vh,130px);height:clamp(90px,15vh,130px);border-radius:24px;font-size:clamp(56px,10vh,90px);font-weight:700;background:var(--panel);border:4px solid var(--line);box-shadow:var(--shadow)}
+.cb{color:var(--b)}.cd{color:var(--d)}
+/* astuces */
+.astuce{background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:16px 20px;font-size:clamp(18px,2.4vw,22px);max-width:760px;display:none}
+.astuce.on{display:block}
+.astuce p{margin:.3em 0}
+.astuce .big{font-size:1.8em;font-weight:700}
+.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.end{text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.end h2{font-size:clamp(30px,5vw,44px);margin:0}
+.big{font-size:clamp(50px,9vw,80px);font-weight:700}
+.go{background:var(--accent);color:var(--on-accent);padding:18px 30px;border-radius:18px;font-size:26px;font-weight:700;box-shadow:var(--shadow)}
+.hint{color:var(--muted);font-size:15px;text-align:center;margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* bl fl pl */
+.grp{color:var(--d);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
+.opts{display:grid;gap:clamp(10px,2vw,18px);width:min(100%,860px)}
+.opts button{background:var(--panel);border:4px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:clamp(10px,2vh,18px) 8px;font-size:clamp(36px,6.5vh,60px);font-weight:700;line-height:1.1}
+.opts button.pic{font-size:clamp(60px,11vh,100px)}
+.opts button.ok{background:var(--ok);color:var(--ok-ink);border-color:var(--ok-ink)}
+.opts button.bad{background:var(--err);color:var(--err-ink);border-color:var(--err-ink);animation:shake .35s}
+.ecoute{font-size:clamp(26px,4vh,34px);padding:16px 28px;border-radius:20px;background:var(--accent);color:var(--on-accent);font-weight:700;box-shadow:var(--shadow)}
+.slots{display:flex;gap:10px;justify-content:center}
+.slots span{width:clamp(70px,11vh,100px);height:clamp(80px,12vh,110px);border-radius:18px;border:4px dashed var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:clamp(50px,8vh,76px);font-weight:700}
+.slots span.f{border-style:solid;border-color:var(--accent)}
+.slots.ok span{background:var(--ok);border-color:var(--ok-ink);color:var(--ok-ink)}
+.slots.bad{animation:shake .35s}
+.rangee{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.rangee button{min-width:clamp(64px,9vh,88px);height:clamp(64px,9vh,88px);border-radius:16px;background:var(--panel);border:3px solid var(--line);box-shadow:var(--shadow);font-size:clamp(34px,5.4vh,50px);font-weight:700}
+.rangee button.l{color:var(--d)}
+.phrase{background:var(--panel);border-radius:24px;box-shadow:var(--shadow);padding:clamp(16px,3vh,28px) clamp(18px,3vw,36px);font-size:clamp(30px,5vw,50px);font-weight:700;text-align:center;max-width:100%;line-height:1.35}
+.intro{font-size:clamp(18px,2.6vw,24px);margin:0;text-align:center}
+.repere{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.repere div{background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:10px 18px;font-size:clamp(26px,4vh,36px);font-weight:700;display:flex;align-items:center;gap:10px}
+.repere .e{font-size:1.4em}
+.mot{font-size:clamp(46px,7vw,76px);font-weight:700}
+.trou{display:inline-block;min-width:1.4em;text-align:center;border-bottom:6px solid var(--accent);color:var(--accent)}
+.paniers{display:grid;gap:10px;width:min(100%,900px)}
+.paniers button{background:var(--panel);border:4px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:10px 6px;font-size:clamp(28px,5vh,44px);font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+.paniers button small{font-size:15px;color:var(--muted);font-weight:400}
+.paniers button.ok{background:var(--ok);color:var(--ok-ink);border-color:var(--ok-ink)}
+.paniers button.bad{background:var(--err);color:var(--err-ink);border-color:var(--err-ink);animation:shake .35s}
+.phrase .w{display:inline-block;padding:2px 6px;border-radius:12px;cursor:pointer;border:3px solid transparent}
+.phrase .w.ok{background:var(--ok);color:var(--ok-ink);border-color:var(--ok-ink)}
+.phrase .w.bad{background:var(--err);color:var(--err-ink);animation:shake .35s}
+.phrase .w.rate{border-color:var(--ok-ink);border-style:dashed}
+.son{color:var(--d)}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../../../index.html#cp">← CP</a>
+  <h1>🐇 Le son in</h1>
+  <div class="seg" role="group" aria-label="Activité" id="modes">
+    <button data-m="entends" class="on">👂 J'entends in ?</button>
+    <button data-m="ecriture">✍️ Quelle écriture ?</button>
+    <button data-m="trier">🧺 Trier</button>
+    <button data-m="ine">🔔 in ou i·ne ?</button>
+    <button data-m="chasse">🔍 Chasse au son</button>
+  </div>
+</header>
+<main id="main"></main>
+<script src="../../../assets/reglages.js?v=8"></script>
+<script src="../../../assets/illus.js?v=7"></script>
+<script>
+/* Le son [in] s'écrit de plusieurs façons : in (lapin), im (timbre : devant m, b, p), ain (pain), aim (faim), ein (peinture), un (brun).
+   Piège : in + voyelle ne fait plus [in] : lapin / lapine, cousin / cousine, farine. */
+const KEY = "cp-son-in-v1";
+const $ = s => document.querySelector(s);
+const lsGet = k => { try { return localStorage.getItem(k) } catch(e) { return null } };
+const lsSet = (k,v) => { try { localStorage.setItem(k,v) } catch(e) {} };
+const rnd = n => Math.floor(Math.random()*n);
+const pick = a => a[rnd(a.length)];
+const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]] } return a };
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function speak(t){ Reglages.parler(t,"consigne") }
+function buzz(){ try{ navigator.vibrate&&navigator.vibrate(15) }catch(e){} }
+
+const R = Reglages.init({ key: KEY, onChange: () => demarre && setMode(mode), niveaux: {
+  facile: "Deux écritures : in et ain. 2 choix.",
+  moyen: "Trois écritures : in, ain, ein. 3 choix.",
+  difficile: "Toutes : in, im, ain, aim, ein, un. 4 choix." } });
+const T = () => R().questions;
+const niv = () => R().niveau;
+const NB = () => ({facile:2,moyen:3,difficile:4})[niv()];
+const ECRITURES = () => ({facile:["in","ain"], moyen:["in","ain","ein"], difficile:["in","im","ain","aim","ein","un"]})[niv()];
+const PANIER = { in:{ex:"lapin",e:"🐇"}, im:{ex:"timbre",e:"📮"}, ain:{ex:"pain",e:"🍞"}, aim:{ex:"faim",e:"😋"}, ein:{ex:"peinture",e:"🎨"}, un:{ex:"brun",e:"🟫"} };
+
+/* [ ] = l'écriture du son in ; s = son panier */
+const BRUT = [
+  ["lap[in]","🐇"],["sap[in]","🎄"],["dauph[in]","🐬"],["rais[in]","🍇"],["pouss[in]","🐣"],["requ[in]","🦈"],["jard[in]","🏡"],
+  ["mat[in]","🌅"],["magas[in]","🏪"],["lut[in]","🧝"],["[in]secte","🐞"],["c[in]q","5️⃣"],["d[in]de","🦃"],["s[in]ge","🐒"],
+  ["dess[in]","🖍️"],["mar[in]","⚓"],["pat[in]","⛸️"],["mout[in]",""],
+  ["t[im]bre","📮"],["[im]primante","🖨️"],["gr[im]per","🧗"],
+  ["p[ain]","🍞"],["m[ain]","✋"],["b[ain]","🛁"],["tr[ain]","🚂"],["dem[ain]","📅"],["cop[ain]","🧒"],["écriv[ain]","✍️"],["refr[ain]","🎵"],
+  ["f[aim]","😋"],["d[aim]","🦌"],
+  ["p[ein]ture","🎨"],["pl[ein]","⛽"],["c[ein]ture","🥋"],["fr[ein]","🛑"],
+  ["br[un]","🟫"],["parf[um]","🧴"],["l[un]di","🗓️"]
+].filter(x=>x[0]!=="mout[in]").map(([seg,e]) => { const m=seg.match(/^([^\[]*)\[([^\]]+)\](.*)$/); const s = m[2]==="um" ? "un" : m[2];
+  return { seg, e, mot:m[1]+m[2]+m[3], avant:m[1], h:m[2], apres:m[3], s } });
+/* pour « J'entends in ? » : mots sans le son in (dont les pièges i·ne) */
+const SANS = ["farine","piscine","tartine","cuisine","lapine","cousine","voisine","lune","pomme","ballon","maman","mouton","banane","fille","ananas","copine","machine","usine"];
+const AVEC_AUTRES = ["chien","coin","point","lion"].slice(0,3);   // ien, oin font aussi entendre in
+/* in ou i·ne ? */
+const INE = [
+  {m:"lapin",in:1},{m:"lapine",in:0},{m:"cousin",in:1},{m:"cousine",in:0},{m:"voisin",in:1},{m:"voisine",in:0},
+  {m:"copain",in:1},{m:"copine",in:0},{m:"sapin",in:1},{m:"farine",in:0},{m:"matin",in:1},{m:"tartine",in:0},
+  {m:"raisin",in:1},{m:"piscine",in:0},{m:"jardin",in:1},{m:"cuisine",in:0},{m:"marin",in:1},{m:"marine",in:0},
+  {m:"pain",in:1},{m:"semaine",in:0},{m:"plein",in:1},{m:"pleine",in:0},{m:"fin",in:1},{m:"fine",in:0},{m:"usine",in:0},{m:"poussin",in:1}
+];
+/* Chasse : * = mot où l'on entend in */
+const PHR = [
+  "Le *lapin* mange du *pain*.", "*Demain*, mon *copain* prend le *train*.", "Le *marin* a *faim*.", "Le *chien* a *cinq* *poussins*.",
+  "Le *requin* nage le *matin*.", "Mon *cousin* a *un* *timbre*.", "Dans le *jardin*, il y a des *raisins*.",
+  "Ma cousine a la *main* pleine de farine.", "*Lundi*, je *peins* *un* *sapin*.", "Le *lutin* fait *un* *dessin*.",
+  "La voisine a *un* *singe* *brun*.", "Le *dauphin* saute dans le *bain* !"
+];
+
+let mode="entends", jeu, demarre=false;
+function etoiles(){ return '<div class="stars">'+Array.from({length:T()},(_,i)=>'<span class="'+(i<jeu.tour?(jeu.res[i]?"on":""):(i===jeu.tour?"cur":""))+'">⭐</span>').join("")+'</div>' }
+function suivant(ok, delai){ Reglages.stop(); jeu.res[jeu.tour]=ok; jeu.tour++; setTimeout(()=>jeu.tour>=T()?fin():ACT[mode](), delai||1100) }
+function fin(){
+  const T_=T(), n=jeu.res.filter(Boolean).length, k=KEY+"-best-"+mode+"-"+niv(), best=Math.max(n,+(lsGet(k)||0)); lsSet(k,best);
+  const msg = n===T_ ? "Parfait ! 🎉" : n>=T_*.7 ? "Très bien !" : n>=T_/2 ? "Bien !" : "On continue !";
+  $("#main").innerHTML='<div class="end"><h2>'+msg+'</h2><div class="big">'+n+' / '+T_+' ⭐</div><p class="hint">Réussis du premier coup · Record : '+best+' / '+T_+'</p><button class="go" id="bAgain">▶ Rejouer</button></div>';
+  $("#bAgain").onclick=()=>setMode(mode);
+}
+function rater(b){ b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad") }
+function qcm(sel, bon, ok, err){
+  const btns=[...document.querySelectorAll(sel)]; let essai=0;
+  const montrer=()=>btns.forEach(x=>{ x.disabled=true; if(x.dataset.v===bon) x.classList.add("ok") });
+  Reglages.chrono(()=>{ montrer(); ok&&ok(); suivant(false,1800) });
+  btns.forEach(b=>b.onclick=()=>{ if(b.dataset.v===bon){ buzz(); montrer(); ok&&ok(); suivant(essai===0,1400) } else { essai++; rater(b); err(b.dataset.v) } });
+}
+const grille = n => 'grid-template-columns:repeat('+Math.min(n,4)+',minmax(0,1fr))';
+const avecSon = w => esc(w.avant)+'<span class="son">'+esc(w.h)+'</span>'+esc(w.apres);
+const actifs = () => BRUT.filter(w => ECRITURES().includes(w.s));
+
+const ACT = {
+  /* 1. J'ENTENDS IN ? : la tablette dit un mot */
+  entends(){
+    const avec = Math.random() < .5;
+    const mot = jeu.neuf(() => avec ? (Math.random()<.2 ? pick(AVEC_AUTRES) : pick(actifs()).mot) : pick(SANS));
+    const oui = !SANS.includes(mot), bon = oui ? "1" : "0";
+    $("#main").innerHTML = etoiles() + '<p class="consigne">Écoute le mot. Est-ce que tu entends <b>in</b> comme dans lapin 🐇 ?</p>' +
+      '<button class="ecoute" id="bSon">🔊 Écouter</button>' +
+      '<div class="duo"><button data-v="1">👂 Oui, j\'entends in</button><button data-v="0">🙉 Non</button></div>';
+    const dire=()=>speak(mot); $("#bSon").onclick=dire; setTimeout(dire,300);
+    qcm(".duo button", bon, ()=>{ const p=document.createElement("p"); p.className="phrase"; p.textContent=mot; $("#main").appendChild(p) },
+      () => Reglages.parler(oui ? "Si ! Écoute : "+mot+". On entend in." : "Non. Écoute : "+mot+". Il n'y a pas le son in."+(/in|ain/.test(mot)?" Le n est suivi d'une voyelle : on dit ne.":""), "erreur"));
+  },
+  /* 2. QUELLE ÉCRITURE ? : compléter le mot illustré */
+  ecriture(){
+    const w = jeu.neuf(() => pick(actifs().filter(x=>x.e)), x => x.mot);
+    const autres = shuffle(["in","ain","ein","im","un","aim"].filter(x=>x!==w.h && x!==(w.h==="um"?"un":"")));
+    const pref = niv()==="facile" ? (w.h==="in"?["ain"]:["in"]) : autres;
+    const choix = shuffle([w.h, ...pref.slice(0, NB()-1)]);
+    $("#main").innerHTML = etoiles() + '<p class="consigne">Comment s\'écrit le son <b>in</b> dans ce mot ?</p>' +
+      '<div class="carte"><div class="pic">'+w.e+'</div><div class="mot">'+esc(w.avant)+'<span class="trou" id="trou">?</span>'+esc(w.apres)+'</div></div>' +
+      '<div class="opts" style="'+grille(choix.length)+'">'+choix.map(c=>'<button data-v="'+c+'">'+c+'</button>').join("")+'</div>' +
+      '<div class="tools"><button class="pill" id="bSay">🔊 Écouter le mot</button></div>';
+    $("#bSay").onclick=()=>speak(w.mot); setTimeout(()=>speak(w.mot),300);
+    qcm(".opts button", w.h, ()=>{ const t=$("#trou"); t.textContent=w.h; t.style.color="var(--ok-ink)" },
+      x => Reglages.parler("Non, pas "+x.split("").join(" ")+". "+w.mot+" s'écrit avec "+w.h.split("").join(" ")+", comme "+(PANIER[w.s].ex!==w.mot?PANIER[w.s].ex:"lui")+"."+(w.h==="im"?" Devant m, b ou p, on écrit i m.":""), "erreur"));
+  },
+  /* 3. TRIER : chaque mot dans le panier de son écriture */
+  trier(){
+    const w = jeu.neuf(() => pick(actifs()), x => x.mot), pan = ECRITURES();
+    $("#main").innerHTML = etoiles() + '<p class="consigne">Lis le mot. Dans quel panier va-t-il ?</p>' +
+      '<div class="phrase">'+esc(w.mot)+(w.e?' <span class="e">'+w.e+'</span>':'')+'</div>' +
+      '<div class="paniers" style="grid-template-columns:repeat('+Math.min(pan.length,3)+',minmax(0,1fr))">'+pan.map(p=>'<button data-v="'+p+'">🧺 '+p+'<small>'+PANIER[p].e+' '+PANIER[p].ex+'</small></button>').join("")+'</div>' +
+      '<div class="tools"><button class="pill" id="bSay">🔊 Écouter le mot</button></div>';
+    $("#bSay").onclick=()=>speak(w.mot);
+    qcm(".paniers button", w.s, ()=>{ $(".phrase").innerHTML=avecSon(w)+(w.e?' <span class="e">'+w.e+'</span>':'') },
+      x => Reglages.parler("Non. Regarde bien : dans "+w.mot+", le son in s'écrit "+w.h.split("").join(" ")+".","erreur"));
+  },
+  /* 4. IN OU I·NE ? : in suivi d'une voyelle ne fait plus [in] */
+  ine(){
+    const w = jeu.neuf(() => pick(INE), x => x.m), bon = w.in ? "1" : "0";
+    $("#main").innerHTML = etoiles() + '<p class="consigne">Lis le mot. On entend <b>in</b> ou <b>i·ne</b> ?</p>' +
+      '<div class="phrase" style="font-size:clamp(46px,8vw,80px)">'+esc(w.m)+'</div>' +
+      '<div class="duo"><button data-v="1">🐇 in<br><small>comme lapin</small></button><button data-v="0">🥖 i·ne<br><small>comme farine</small></button></div>' +
+      '<div class="tools"><button class="pill" id="bSay">🔊 Écouter</button><button class="pill" id="bAst">💡 Astuce</button></div>' +
+      '<div class="astuce" id="astuce"><p>Si une <b>voyelle</b> vient après le <b>n</b>, il ne fait plus <b>in</b> : on dit <b>i·ne</b>.</p><p>lap<b>in</b> 🐇 → lapi<b>ne</b> · cous<b>in</b> → cousi<b>ne</b> · cop<b>ain</b> → copi<b>ne</b></p></div>';
+    $("#bAst").onclick=()=>$("#astuce").classList.toggle("on");
+    $("#bSay").onclick=()=>speak(w.m);
+    qcm(".duo button", bon, ()=>speak(w.m), () => Reglages.parler(w.in ? "Non. Dans "+w.m+", après le n il n'y a pas de voyelle : on dit in." : "Non. Dans "+w.m+", le n est suivi d'une voyelle : on dit ne.", "erreur"));
+  },
+  /* 5. CHASSE AU SON : toucher tous les mots où l'on entend in */
+  chasse(){
+    const p = jeu.neuf(() => pick(PHR));
+    const mots = p.split(" ").map(m => ({ t:m.replace(/\*/g,""), ok:/\*/.test(m) })), nb = mots.filter(m=>m.ok).length;
+    let trouves=0, erreurs=0;
+    $("#main").innerHTML = etoiles() + '<p class="consigne">Touche tous les mots où tu entends <b>in</b></p>' +
+      '<div class="phrase">'+mots.map((m,i)=>'<span class="w" data-i="'+i+'">'+esc(m.t)+'</span>').join(" ")+'</div>' +
+      '<div class="tools"><span class="pill compteur" id="cpt">0 / '+nb+'</span><button class="pill" id="bSay">🔊 Écouter la phrase</button></div>';
+    $("#bSay").onclick=()=>speak(p.replace(/\*/g,""));
+    const ws=[...document.querySelectorAll(".phrase .w")];
+    const finir=ok=>{ ws.forEach((w,i)=>{ w.onclick=null; if(mots[i].ok&&!w.classList.contains("ok")) w.classList.add("rate") }); suivant(ok,1600) };
+    Reglages.chrono(()=>finir(false));
+    ws.forEach((w,i)=>w.onclick=()=>{
+      if (w.classList.contains("ok")) return;
+      if (mots[i].ok){ w.classList.add("ok"); buzz(); trouves++; $("#cpt").textContent=trouves+" / "+nb; if(trouves===nb) finir(erreurs===0) }
+      else { erreurs++; rater(w); Reglages.parler("Non, dans "+mots[i].t.replace(/[.,!?]/g,"")+" on n'entend pas in.","erreur") }
+    });
+  }
+};
+
+function accueil(){
+  const pan = ["in","im","ain","aim","ein","un"];
+  $("#main").innerHTML = '<p class="intro">Le son <b class="son">in</b> s\'écrit de plusieurs façons :</p>' +
+    '<div class="repere">'+pan.map(p=>'<div><span class="e">'+PANIER[p].e+'</span> '+PANIER[p].ex.replace(p,'<span class="son">'+p+'</span>')+'</div>').join("")+'</div>' +
+    '<p class="intro">On écrit <b>im</b> devant <b>m, b, p</b> (t<b>im</b>bre). Attention : lap<b>in</b> 🐇 mais lapi<b>ne</b> !</p>' +
+    '<button class="go" id="bGo">▶ Commencer</button>';
+  $("#bGo").onclick=()=>{ demarre=true; setMode(mode) };
+}
+function setMode(m){
+  mode=m; Reglages.stop(); try{ speechSynthesis.cancel() }catch(e){}
+  document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+  if(!demarre){ accueil(); return }
+  jeu={ tour:0, res:[], neuf:Reglages.sansDoublon() }; ACT[m]();
+}
+document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+setMode("entends");
+</script>
+</body>
+</html>
