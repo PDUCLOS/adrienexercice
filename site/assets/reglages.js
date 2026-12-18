@@ -38,7 +38,26 @@
   .rg-ok{padding:16px;border-radius:14px;border:0;font:inherit;font-size:20px;font-weight:700;background:var(--ink);color:var(--panel);cursor:pointer}
   .rg-bar{position:fixed;left:0;right:0;top:0;height:calc(8px + env(safe-area-inset-top,0px));z-index:40;pointer-events:none}
   .rg-bar i{display:block;height:100%;width:100%;background:#2f9e44;transform-origin:left;transition:background .3s}
-  .rg-bar i.warn{background:#f59f00}.rg-bar i.late{background:#e03131}`;
+  .rg-bar i.warn{background:#f59f00}.rg-bar i.late{background:#e03131}
+  .rg-voix{display:flex;flex-direction:column;gap:6px}
+  .rg-voix button{text-align:left}
+  .rg-essai{padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font:inherit;font-size:17px;font-weight:700;color:inherit;cursor:pointer}
+  /* Barre du haut adaptative (tablettes 8 et 11 pouces) : les activités tiennent sur une ligne qu'on fait glisser,
+     pour laisser la hauteur à l'exercice (moins de réduction, texte plus grand). */
+  header .seg{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  header .home,.rg-btn{flex:0 0 auto;white-space:nowrap}
+  header .seg::-webkit-scrollbar{display:none}
+  @media (max-width:760px){
+    header #modes.seg{flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto}
+    header .seg button{flex:0 0 auto;white-space:nowrap}
+    header h1{font-size:19px}
+  }
+  @media (max-height:620px) and (min-width:761px){
+    header{flex-wrap:nowrap}
+    header h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+    header .seg{flex:0 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto}
+    header .seg button{flex:0 0 auto;white-space:nowrap;padding:6px 10px}
+  }`;
 
   function charger(){
     let e; try { e = Object.assign({}, DEFAUT, JSON.parse(localStorage.getItem(key)) || {}) } catch(x) { e = { ...DEFAUT } }
@@ -67,11 +86,13 @@
         Object.entries(OPTIONS).filter(([k]) => !champs || champs.includes(k) || (k==="auto" && champs.includes("niveau"))).map(([k,o]) => '<div class="rg-sec"><b>'+o.titre+'</b><div class="rg-row">' +
           o.choix.map(([v,l]) => '<button type="button" data-k="'+k+'" data-v="'+v+'" class="'+(String(brouillon[k])===String(v)?"on":"")+'">'+l+'</button>').join("") +
           '</div>' + (k==="niveau" && niveaux ? '<p class="rg-aide">'+(niveaux[brouillon.niveau]||"")+'</p>' : '') + '</div>').join("") +
+        sectionSon() +
         '<button type="button" class="rg-ok" id="rgOk">✓ Valider et rejouer</button></div>';
       ov.querySelectorAll(".rg-row button").forEach(b => b.onclick = () => {
         const o = OPTIONS[b.dataset.k].choix.find(c => String(c[0])===b.dataset.v);
         brouillon[b.dataset.k] = o[0]; dessiner();
       });
+      brancherSon(ov, dessiner);
       ov.querySelector("#rgOk").onclick = () => { if (brouillon.niveau !== etat.niveau) brouillon.reussites = 0; etat = brouillon; sauver(); maj(); ov.remove(); onChange && onChange() };
     };
     ov.onclick = e => { if (e.target===ov) { ov.remove(); onChange && onChange() } };
@@ -118,6 +139,11 @@
   function surveiller(){
     const main = document.querySelector("main"); if (!main) return;
     new MutationObserver(() => { ajuster(); bilanAuto() }).observe(main, { childList:true, subtree:true, characterData:true });
+    ecouterBruits(main);
+    /* l'activité choisie reste visible dans la barre qu'on fait glisser */
+    const voirMode = () => { const b = document.querySelector("header .seg button.on"); if (b) try { b.scrollIntoView({ block:"nearest", inline:"nearest" }) } catch(x) {} };
+    document.querySelectorAll("header .seg").forEach(sg => sg.addEventListener("click", () => setTimeout(voirMode, 50)));
+    setTimeout(voirMode, 300);
     window.addEventListener("resize", ajuster);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
     ajuster();
@@ -129,6 +155,7 @@
   function bilanAuto(){
     const fin = document.querySelector("main .end"); if (!fin || fin.dataset.rgVu) return;
     fin.dataset.rgVu = "1";
+    bruit("fin");
     const m = (fin.textContent || "").match(/(\d+)\s*\/\s*(\d+)\s*⭐/); if (!m) return;
     const n = +m[1], total = +m[2]; if (!total || (champs && !champs.includes("niveau"))) return;
     etat.reussites = n/total >= .9 ? (etat.reussites||0) + 1 : 0;
@@ -169,7 +196,7 @@
     .replace(new RegExp(B+"[èêÈÊ]"+F,"g"), "$1ai");    // « è » seul → [è], pas « e accent grave »
   try {
     const parlerOrig = speechSynthesis.speak.bind(speechSynthesis);
-    speechSynthesis.speak = u => { try { u.text = prononcer(u.text) } catch(x) {} parlerOrig(u) };
+    speechSynthesis.speak = u => { try { u.text = prononcer(u.text); const v = voixFr(); if (v) u.voice = v; u.lang = "fr-FR"; u.rate = son.vitesse; u.pitch = 1.05 } catch(x) {} parlerOrig(u) };
   } catch(x) {}
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop() });
   /* Voix : la consigne est toujours dite ; une bonne réponse seulement si « Toujours » ;
@@ -179,20 +206,79 @@
     if (s === "jamais" && quand !== "consigne") return;
     if (quand === "succes" && s !== "toujours") return;
     try {
-      const u = new SpeechSynthesisUtterance(texte); u.lang = "fr-FR"; u.rate = .8;
-      const v = voixFr(); if (v) u.voice = v;                         // voix française si la tablette en a une
+      const u = new SpeechSynthesisUtterance(texte);                  // voix, vitesse : réglées pour toute la page (plus bas)
       if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();   // couper seulement si ça parle déjà
       speechSynthesis.resume(); speechSynthesis.speak(u);
     } catch(x) {}
   }
+  /* ----- Voix et sons : un seul réglage pour tous les jeux (gardé sur la tablette) ----- */
+  const SON_KEY = "ecole-son-v1";
+  let son = (() => { try { return Object.assign({ voix:"", vitesse:.85, bruits:1 }, JSON.parse(localStorage.getItem(SON_KEY)) || {}) } catch(x) { return { voix:"", vitesse:.85, bruits:1 } } })();
+  const sauverSon = () => { try { localStorage.setItem(SON_KEY, JSON.stringify(son)) } catch(x) {} };
+  const voixFrancaises = () => { try { return speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)) } catch(x) { return [] } };
+  /* La plus naturelle d'abord : voix « réseau » ou « améliorées » (Google, Samsung, Apple…), puis voix de France, puis le reste. */
+  const note = v => (/natural|neural|premium|enhanced|amélior|google|samsung|amelie|amélie|audrey|thomas|marie|denise|henri|vivienne/i.test(v.name) ? 4 : 0)
+    + (/fr[-_]FR/i.test(v.lang) ? 2 : 0) + (/compact|eloquence|grandma|grandpa|rocko|shelley|jacques/i.test(v.name) ? -5 : 0);
   let _voix = null;
   function voixFr(){
     if (_voix) return _voix;
-    try { const vs = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang));
-      _voix = vs.find(v => /fr[-_]FR/i.test(v.lang) && v.localService) || vs.find(v => /fr[-_]FR/i.test(v.lang)) || vs[0] || null } catch(x) {}
+    const vs = voixFrancaises();
+    _voix = vs.find(v => v.name === son.voix) || vs.slice().sort((a,b) => note(b) - note(a))[0] || null;
     return _voix;
   }
   try { speechSynthesis.onvoiceschanged = () => { _voix = null; voixFr() } } catch(x) {}
+  const nomVoix = v => v.name.replace(/\s*\(.*\)\s*$/, "").trim() || v.name;
+  /* voix proposées : celles de France d'abord (accent d'Adrien), une seule par nom, les 6 meilleures */
+  function voixProposees(){
+    const tout = voixFrancaises(), fr = tout.filter(v => /fr[-_]FR/i.test(v.lang)), base = fr.length ? fr : tout, vus = new Set();
+    return base.sort((a,b) => note(b) - note(a)).filter(v => { const n = nomVoix(v); if (vus.has(n)) return false; vus.add(n); return true })
+      .filter((v,i) => i === 0 || note(v) >= 0).slice(0, 6);                // pas les voix « pour rire » (Grandma, Rocko…)
+  }
+  function sectionSon(){
+    const vs = voixProposees(), cur = voixFr();
+    return '<div class="rg-sec"><b>🔊 Voix et sons (pour tous les jeux)</b>' +
+      (vs.length > 1 ? '<div class="rg-row rg-voix">' + vs.map(v => '<button type="button" data-voix="'+v.name.replace(/"/g,"&quot;")+'" class="'+(cur && cur.name===v.name ? "on" : "")+'">🗣️ '+nomVoix(v)+'</button>').join("") + '</div>' : '') +
+      '<div class="rg-row">' + [[.7,"🐢 Lente"],[.85,"🙂 Normale"],[1,"🐇 Rapide"]].map(([v,l]) => '<button type="button" data-vit="'+v+'" class="'+(son.vitesse===v?"on":"")+'">'+l+'</button>').join("") + '</div>' +
+      '<div class="rg-row">' + [[1,"🔔 Petits sons : oui"],[0,"Petits sons : non"]].map(([v,l]) => '<button type="button" data-bru="'+v+'" class="'+(son.bruits===v?"on":"")+'">'+l+'</button>').join("") + '</div>' +
+      '<button type="button" class="rg-essai" id="rgEssai">▶ Essayer la voix</button></div>';
+  }
+  function brancherSon(ov, redessiner){
+    ov.querySelectorAll("[data-voix]").forEach(b => b.onclick = () => { son.voix = b.dataset.voix; _voix = null; sauverSon(); redessiner(); essai() });
+    ov.querySelectorAll("[data-vit]").forEach(b => b.onclick = () => { son.vitesse = +b.dataset.vit; sauverSon(); redessiner(); essai() });
+    ov.querySelectorAll("[data-bru]").forEach(b => b.onclick = () => { son.bruits = +b.dataset.bru; sauverSon(); redessiner(); bruit("ok") });
+    const e = ov.querySelector("#rgEssai"); if (e) e.onclick = essai;
+  }
+  function essai(){ parler("Bonjour Adrien ! On lit ensemble : la plume, le chapeau.", "consigne") }
+
+  /* Petits sons (sans fichier) : un « ding » doux pour une bonne réponse, un son grave pour une erreur, une petite fanfare à la fin. */
+  let ac = null;
+  function audio(){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume() } catch(x) { ac = null } return ac }
+  document.addEventListener("pointerdown", audio, { once:true, capture:true });
+  function note1(f, t0, dur, type, vol){
+    const c = audio(); if (!c) return;
+    const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (type === "triangle") o.frequency.exponentialRampToValueAtTime(f*.8, t+dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t+.015); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t+dur+.02);
+  }
+  const dernier = {};
+  function bruit(quoi){
+    if (!son.bruits) return;
+    const n = performance.now(); if (n - (dernier[quoi]||0) < 350) return; dernier[quoi] = n;
+    if (quoi === "ok") { note1(880, 0, .16, "sine", .16); note1(1318.5, .09, .28, "sine", .14) }
+    else if (quoi === "erreur") { note1(330, 0, .22, "triangle", .12) }
+    else if (quoi === "fin") { [523.3, 659.3, 784, 1046.5].forEach((f,i) => note1(f, i*.11, .35, "sine", .13)) }
+  }
+  /* On écoute les classes que posent les jeux : .ok = trouvé, .bad = erreur. */
+  function ecouterBruits(main){
+    new MutationObserver(ms => ms.forEach(m => {
+      const el = m.target, avant = " " + (m.oldValue || "") + " ";
+      if (!el.classList || el.closest(".rg-ov")) return;
+      if (el.classList.contains("ok") && !/ ok /.test(avant)) bruit("ok");
+      else if (el.classList.contains("bad") && !/ bad /.test(avant)) bruit("erreur");
+    })).observe(main, { attributes:true, attributeFilter:["class"], attributeOldValue:true, subtree:true });
+  }
   /* Pas deux fois la même question dans une série : const neuf = Reglages.sansDoublon(); neuf(() => question(), q => q.cle) */
   function sansDoublon(){
     const vus = new Set();

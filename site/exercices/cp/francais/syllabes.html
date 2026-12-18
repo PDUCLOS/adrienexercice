@@ -123,6 +123,18 @@ body.tall .phase{font-size:14px;margin-top:4px;min-height:16px}
 body.tall .grid{gap:4px}
 body.tall .cell{border-radius:10px}
 body.tall .target{font-size:48px;min-height:56px}
+body.tall header{gap:6px}
+body.tall header h1{font-size:17px}
+body.tall .tab{padding:8px 12px;font-size:16px}
+body.tall .look button{padding:6px 8px;font-size:14px}
+/* tablette 8 pouces à l'horizontale : peu de hauteur */
+@media (max-height:600px){
+  header{gap:6px} header h1{font-size:17px} .tab{padding:6px 12px;font-size:16px} .look button{padding:5px 8px;font-size:14px}
+  .side{gap:6px} .card{padding:8px} .timer{font-size:34px} .progress{font-size:15px;margin-top:2px}
+  .mode{padding:6px 4px;font-size:13px} #fiches{padding:6px 10px;font-size:15px}
+  .big{padding:10px 8px;font-size:22px} .b-ok{padding:14px 8px;font-size:26px} .small{padding:8px 4px;font-size:14px}
+  .phase{font-size:14px;margin-top:4px} .target{font-size:46px;min-height:56px}
+}
 body.tall .game .side{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;align-items:stretch}
 body.tall .game .side>.card:first-child{grid-row:span 3}
 body.tall .game .side .big{padding:12px 8px;font-size:22px}
@@ -391,18 +403,18 @@ function fit(){
   const vw=document.documentElement.clientWidth,vh=window.innerHeight;
   const land=vw>=720&&vw>vh;
   document.body.classList.toggle("land",land);
-  document.body.classList.toggle("tall",!land&&NR>NC);
+  document.body.classList.toggle("tall",!land&&(NR>NC||vw<700));   // tablette 8 pouces en hauteur ou grand tableau : commandes serrées
   const hdr=document.querySelector("header").offsetHeight;
   const side=document.querySelector(".view.on .side");
   let gw,gh;
   if(land){gw=vw-32-300-18;gh=vh-hdr-32-44}
   else{gw=vw-32;gh=vh-hdr-32-44-18-(side?side.offsetHeight:300)}
   gh=Math.max(220,gh);
-  const tall=!land&&NR>NC;
+  const tall=!land&&(NR>NC||vw<700);
   if(tall)gh-=12;
   else gw=Math.max(240,Math.min(gw,gh*1.7*NC/NR));
   gh=Math.min(gh,gw*1.1*NR/NC);
-  const fs=Math.min(gw/NC*.42,gh/NR*(tall?.64:.55));
+  const fs=Math.min(gw/NC*.42,gh/NR*(NR>NC?.64:.55));
   const r=document.documentElement.style;
   r.setProperty("--GW",Math.floor(gw)+"px");r.setProperty("--GH",Math.floor(gh)+"px");r.setProperty("--FS",Math.floor(fs)+"px");
 }
@@ -542,7 +554,9 @@ function grillesJeu(){
   CELLS.forEach((s,i)=>{const b=document.createElement("button");b.className="cell"+taille(s);b.textContent=s;b.onclick=()=>gameTap(i);$("#ggrid").appendChild(b);gEls.push(b)});
 }
 grillesJeu();
-function speak(t){t=DIT[t]||t;try{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=.75;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* même voix et même vitesse que dans les autres jeux (réglage « Voix et sons ») */
+function voixChoisie(){try{const r=JSON.parse(localStorage.getItem("ecole-son-v1"))||{},vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));return {v:vs.find(v=>v.name===r.voix)||vs.find(v=>/google|natural|premium|enhanced|amélie|thomas|audrey/i.test(v.name))||vs.find(v=>/fr[-_]FR/i.test(v.lang))||vs[0],rate:Math.min(r.vitesse||.8,.85)}}catch(e){return {}}}
+function speak(t){t=DIT[t]||t;try{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";const c=voixChoisie();if(c.v)u.voice=c.v;u.rate=c.rate||.75;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function newTarget(){
   let i;do{i=Math.floor(Math.random()*N)}while(game.target>=0&&CELLS[i]===CELLS[game.target]);
   game.target=i;game.lock=false;gEls.forEach((e,k)=>e.className="cell"+taille(CELLS[k]));
