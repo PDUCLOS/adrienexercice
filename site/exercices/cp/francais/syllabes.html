@@ -108,6 +108,25 @@ body:not(.land) .timer{font-size:46px}
   td,th{font-size:14px;padding:6px 4px}
 }
 .hint{color:var(--muted);font-size:14px;text-align:center}
+/* iPad en hauteur, grands tableaux (12 lignes) : les commandes se serrent pour laisser la place au tableau */
+body.tall .side{gap:8px}
+body.tall .side .top{grid-template-columns:1fr 2fr;gap:8px}
+body.tall .side .top>.card:first-child{grid-row:span 2}
+body.tall .card{padding:8px}
+body.tall .timer{font-size:38px}
+body.tall .modes{grid-template-columns:repeat(4,1fr)}
+body.tall .mode{padding:6px 2px;font-size:13px}
+body.tall #fiches{padding:6px 10px;font-size:16px}
+body.tall .ctl .big{padding:12px 10px;font-size:24px}
+body.tall .small{padding:8px 4px;font-size:14px}
+body.tall .phase{font-size:14px;margin-top:4px;min-height:16px}
+body.tall .grid{gap:4px}
+body.tall .cell{border-radius:10px}
+body.tall .target{font-size:48px;min-height:56px}
+body.tall .game .side{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;align-items:stretch}
+body.tall .game .side>.card:first-child{grid-row:span 3}
+body.tall .game .side .big{padding:12px 8px;font-size:22px}
+body.tall .game .score{font-size:15px}
 
 /* overlays */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
@@ -372,15 +391,18 @@ function fit(){
   const vw=document.documentElement.clientWidth,vh=window.innerHeight;
   const land=vw>=720&&vw>vh;
   document.body.classList.toggle("land",land);
+  document.body.classList.toggle("tall",!land&&NR>NC);
   const hdr=document.querySelector("header").offsetHeight;
   const side=document.querySelector(".view.on .side");
   let gw,gh;
   if(land){gw=vw-32-300-18;gh=vh-hdr-32-44}
   else{gw=vw-32;gh=vh-hdr-32-44-18-(side?side.offsetHeight:300)}
   gh=Math.max(220,gh);
-  gw=Math.max(240,Math.min(gw,gh*1.7));
-  gh=Math.min(gh,gw*1.1);
-  const fs=Math.min(gw/NC*.42,gh/NR*.55);
+  const tall=!land&&NR>NC;
+  if(tall)gh-=12;
+  else gw=Math.max(240,Math.min(gw,gh*1.7*NC/NR));
+  gh=Math.min(gh,gw*1.1*NR/NC);
+  const fs=Math.min(gw/NC*.42,gh/NR*(tall?.64:.55));
   const r=document.documentElement.style;
   r.setProperty("--GW",Math.floor(gw)+"px");r.setProperty("--GH",Math.floor(gh)+"px");r.setProperty("--FS",Math.floor(fs)+"px");
 }
