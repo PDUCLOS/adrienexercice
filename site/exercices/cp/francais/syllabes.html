@@ -58,6 +58,8 @@ body.land .ex,body.land .game{grid-template-columns:auto 300px}
 .board{width:var(--GW);position:relative}
 .grid{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:6px;height:var(--GH)}
 .cell{min-width:0;min-height:0;border-radius:14px;background:var(--panel);border:2px solid var(--line);font-size:var(--FS);font-weight:700;display:flex;align-items:center;justify-content:center;transition:transform .12s,background .15s;position:relative}
+#fiches{width:100%;padding:10px 12px;border-radius:12px;background:var(--chip);color:var(--ink);border:2px solid var(--line);font:inherit;font-size:18px;font-weight:700}
+#fiches:disabled{opacity:.5}
 .cell.l4{font-size:calc(var(--FS) * .8)}.cell.l5{font-size:calc(var(--FS) * .62)}
 .cell.ok{background:var(--ok);color:var(--ok-ink);border-color:transparent}
 .cell.err{background:var(--err);color:var(--err-ink);border-color:var(--err-ink)}
@@ -187,10 +189,10 @@ h3{margin:0 0 8px;font-size:20px}
       <div class="top">
         <div class="card">
           <div class="timer" id="timer">0:00.0</div>
-          <div class="progress" id="progress">0 / 36</div>
+          <div class="progress" id="progress">0</div>
           <div class="bar"><i id="barFill"></i></div>
         </div>
-        <div class="card"><div class="modes" id="fiches"></div></div>
+        <select id="fiches" aria-label="Fiche"></select>
         <div class="card"><div class="modes" id="modes"></div></div>
       </div>
       <div class="ctl" id="ctl"></div>
@@ -268,13 +270,18 @@ const FICHES = {
     ["dar","au","tra","fir","mais","bré"],
     ["dèr","vra","dri","sous","il y a","tu es"],
     ["bri","sar","devant","nous","tout","mir"],
-    ["avec","il est","lui","mon","zor","dans"] ]}
+    ["avec","il est","lui","mon","zor","dans"] ]},
+  /* La lettre de la maîtresse reprend la série « Entraînement à la lecture » du blog Lutin Bazar (lutinbazar.fr) :
+     n°1 Toussaint, n°2 Noël, n°3 vacances d'hiver. Tableaux de 12 lignes × 5 colonnes. */
+  lb1:{ nom:"Lutin Bazar n°1 · Toussaint", src:"lutinbazar.fr", syl:[["ri","me","ma","ra","la"],["fa","sa","fy","fi","re"],["le","ry","ir","lo","os"],["af","of","us","ro","mu"],["il","li","lé","se","fo"],["mo","so","ru","lu","my"],["sy","fe","mi","or","al"],["ar","ré","if","fé","uf"],["mé","fu","ly","si","su"],["mar","mur","fir","fol","fil"],["mir","mor","mal","mil","mol"],["sar","sir","sur","sol","far"]] },
+  lb2:{ nom:"Lutin Bazar n°2 · Noël", src:"lutinbazar.fr", syl:[["lu","li","pa","da","fou"],["vo","vu","vou","zu","vè"],["fu","lou","zè","zou","cho"],["do","po","pe","co","cou"],["chou","chu","vê","pé","of"],["ca","mo","al","fol","bo"],["pè","bu","cha","ché","chè"],["bi","pou","pi","bé","bou"],["mi","ol","af","ju","jou"],["mu","rê","mou","dou","bol"],["car","cor","col","je","ve"],["pu","che","le","ga","go"]] },
+  lb3:{ nom:"Suite n°3 · hiver", src:"lutinbazar.fr", syl:[["dan","dou","tan","ho","fin"],["von","vou","zu","zin","chan"],["brou","crin","dri","blo","blon"],["tê","lé","hu","bru","glé"],["flou","bla","pou","pen","flè"],["glou","glu","gre","grin","poi"],["moi","mou","lan","pon","pro"],["bri","hal","gré","fri","bi"],["dan","do","ban","ba","al"],["brè","gre","pla","prou","blo"],["pi","bin","chu","bou","doi"],["poi","car","trin","troi","fil"]] },
 };
 /* ce que dit la voix quand la syllabe écrite serait mal lue */
 const DIT = { url:"urle", "dèr":"dère", jir:"jire", dir:"dire", fir:"fire", mir:"mire", zor:"zore" };
 const ficheDe = x => x.fiche || "f1";
 let curFiche = FICHES[lsGet("lecture-adrien-v1-fiche")] ? lsGet("lecture-adrien-v1-fiche") : "f10";
-let CELLS = FICHES[curFiche].syl.flat();
+let CELLS = FICHES[curFiche].syl.flat(), NR = FICHES[curFiche].syl.length, NC = FICHES[curFiche].syl[0].length, N = NR*NC;
 const MODES = {complet:"Lignes puis colonnes", lignes:"Ligne par ligne", colonnes:"Colonne par colonne", hasard:"Au hasard"};
 const KEY = "lecture-adrien-v1";
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -325,8 +332,8 @@ function fmt(ms){const t=Math.round(ms/100),s=Math.floor(t/10);return Math.floor
 function fmtS(ms){const s=Math.round(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function buildOrder(mode){
-  const rows=[...Array(36).keys()], cols=[];
-  for(let c=0;c<6;c++)for(let r=0;r<6;r++)cols.push(r*6+c);
+  const rows=[...Array(N).keys()], cols=[];
+  for(let c=0;c<NC;c++)for(let r=0;r<NR;r++)cols.push(r*NC+c);
   if(mode==="lignes")return rows;
   if(mode==="colonnes")return cols;
   if(mode==="complet")return rows.concat(cols);
@@ -373,7 +380,7 @@ function fit(){
   gh=Math.max(220,gh);
   gw=Math.max(240,Math.min(gw,gh*1.7));
   gh=Math.min(gh,gw*1.1);
-  const fs=Math.min(gw/6*.42,gh/6*.55);
+  const fs=Math.min(gw/NC*.42,gh/NR*.55);
   const r=document.documentElement.style;
   r.setProperty("--GW",Math.floor(gw)+"px");r.setProperty("--GH",Math.floor(gh)+"px");r.setProperty("--FS",Math.floor(fs)+"px");
 }
@@ -391,16 +398,20 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
 /* ---------- exercice ---------- */
 const cellEls=[];
 const taille=t=>t.length>=5?" l5":t.length===4?" l4":"";
-CELLS.forEach((s,i)=>{const b=document.createElement("button");b.className="cell";b.textContent=s;b.onclick=()=>cellTap(i);$("#grid").appendChild(b);cellEls.push(b)});
+function grilles(){
+  ["#grid","#ggrid"].forEach(g=>{const e=$(g);e.style.gridTemplateColumns="repeat("+NC+",1fr)";e.style.gridTemplateRows="repeat("+NR+",1fr)"});
+  $("#grid").innerHTML="";cellEls.length=0;
+  CELLS.forEach((s,i)=>{const b=document.createElement("button");b.className="cell"+taille(s);b.textContent=s;b.onclick=()=>cellTap(i);$("#grid").appendChild(b);cellEls.push(b)});
+}
+grilles();
 function dessineFiches(){
-  $("#fiches").innerHTML=Object.entries(FICHES).map(([k,f])=>'<button class="mode'+(k===curFiche?" on":"")+'" data-f="'+k+'">'+f.nom+'</button>').join("");
-  document.querySelectorAll("#fiches .mode").forEach(b=>b.onclick=()=>setFiche(b.dataset.f));
+  $("#fiches").innerHTML=Object.entries(FICHES).map(([k,f])=>'<option value="'+k+'"'+(k===curFiche?" selected":"")+'>📄 '+f.nom+'</option>').join("");
+  $("#fiches").onchange=e=>setFiche(e.target.value);
 }
 function setFiche(f){
   if(run&&run.started&&!run.done){toast("Termine ou appuie sur 🔄 Rejouer pour changer de fiche");return}
-  curFiche=f;lsSet(KEY+"-fiche",f);CELLS=FICHES[f].syl.flat();
-  cellEls.forEach((b,i)=>b.textContent=CELLS[i]);
-  if(typeof gEls!=="undefined")gEls.forEach((b,i)=>{b.textContent=CELLS[i];b.className="cell"+taille(CELLS[i])});
+  curFiche=f;lsSet(KEY+"-fiche",f);const F=FICHES[f];CELLS=F.syl.flat();NR=F.syl.length;NC=F.syl[0].length;N=NR*NC;
+  grilles();grillesJeu();
   dessineFiches();if(run)newRun(curMode);fit();
 }
 dessineFiches();
@@ -412,22 +423,22 @@ function newRun(mode){
   $("#timer").textContent=fmt(0);keepAwake(false);renderEx();
 }
 function elapsed(){return run.acc+(run.running?performance.now()-run.t0:0)}
-function passStart(){return run.mode==="complet"&&run.pos>=36?36:0}
+function passStart(){return run.mode==="complet"&&run.pos>=N?N:0}
 function setMode(m){
   if(run.started){toast("Termine ou appuie sur 🔄 Rejouer pour changer de mode");return}
   curMode=m;lsSet(KEY+"-mode",m);newRun(m);
 }
 function renderEx(){
-  const ps=passStart(),st=new Array(36).fill("");
+  const ps=passStart(),st=new Array(N).fill("");
   for(let j=ps;j<run.pos;j++)st[run.order[j]]=run.marks[j];
   const cur=run.pos<run.order.length?run.order[run.pos]:-1;
   cellEls.forEach((el,i)=>{el.className="cell"+taille(CELLS[i])+(st[i]?" "+st[i]:"")+(i===cur?" cur"+(run.started?"":" wait"):"")});
   const n=run.order.length;
   $("#progress").textContent=run.pos+" / "+n+(run.marks.includes("err")?"  ·  ✗ "+run.marks.filter(x=>x==="err").length:"");
   $("#barFill").style.width=(run.pos/n*100)+"%";
-  $("#phase").textContent=run.mode==="complet"?(run.pos<36?"① Ligne par ligne →":"② Colonne par colonne ↓"):MODES[run.mode];
+  $("#phase").textContent=run.mode==="complet"?(run.pos<N?"① Ligne par ligne →":"② Colonne par colonne ↓"):MODES[run.mode];
   document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("on",b.dataset.m===run.mode));
-  $("#modes").classList.toggle("locked",run.started);$("#fiches").classList.toggle("locked",run.started&&!run.done);
+  $("#modes").classList.toggle("locked",run.started);$("#fiches").disabled=run.started&&!run.done;
   $("#ctl").innerHTML=run.started
     ?'<button class="big b-ok" id="bOk">✓ Lu</button><button class="big b-err" id="bErr">✗ Erreur</button>'
     :'<button class="big b-start" id="bStart">▶ Démarrer</button>';
@@ -504,10 +515,14 @@ fit();
 
 /* ---------- jeu ---------- */
 const gEls=[];let game={target:-1,found:0,tries:0,lock:false,hidden:false};
-CELLS.forEach((s,i)=>{const b=document.createElement("button");b.className="cell"+taille(s);b.textContent=s;b.onclick=()=>gameTap(i);$("#ggrid").appendChild(b);gEls.push(b)});
+function grillesJeu(){
+  $("#ggrid").innerHTML="";gEls.length=0;game.target=-1;$("#gTarget").textContent="?";
+  CELLS.forEach((s,i)=>{const b=document.createElement("button");b.className="cell"+taille(s);b.textContent=s;b.onclick=()=>gameTap(i);$("#ggrid").appendChild(b);gEls.push(b)});
+}
+grillesJeu();
 function speak(t){t=DIT[t]||t;try{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=.75;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function newTarget(){
-  let i;do{i=Math.floor(Math.random()*36)}while(game.target>=0&&CELLS[i]===CELLS[game.target]);
+  let i;do{i=Math.floor(Math.random()*N)}while(game.target>=0&&CELLS[i]===CELLS[game.target]);
   game.target=i;game.lock=false;gEls.forEach((e,k)=>e.className="cell"+taille(CELLS[k]));
   $("#gTarget").textContent=CELLS[i];speak(CELLS[i]);
 }
