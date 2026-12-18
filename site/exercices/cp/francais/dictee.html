@@ -67,6 +67,17 @@ body.cursive .slot span,body.cursive .tile,body.cursive .model,body.cursive .ph{
 .gestes .gs-carte,.gestes .gs-muet{width:clamp(78px,11vh,112px)}
 .gestes .gs-carte.cur{outline:4px solid var(--accent)}
 .gestes .gs-muet{font-size:13px;padding:8px}.gestes .gs-muet b{font-size:34px}
+.scene{display:flex;flex-direction:column;align-items:center;gap:6px}
+.scene .gs-carte,.scene .gs-muet{width:clamp(104px,17vh,180px)}
+@media (max-width:760px){ header #modes{order:9} header h1{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
+.scene .gs-muet{height:clamp(136px,21vh,230px);font-size:18px}
+.scene .gs-muet b{font-size:70px}
+.scene .entre{animation:glisse .45s ease-out}
+@keyframes glisse{from{transform:translateX(70px);opacity:0}to{transform:none;opacity:1}}
+.points{display:flex;gap:6px;font-size:22px;font-weight:700}
+.points span{min-width:34px;padding:2px 8px;border-radius:10px;background:var(--chip);text-align:center}
+.points span.on{background:var(--accent);color:var(--on-accent)}
+.points span.fait{opacity:.55}
 .bGestes{font-size:clamp(20px,3vh,26px);padding:10px 16px;border-radius:16px;background:var(--chip);font-weight:700}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -75,6 +86,10 @@ body.cursive .slot span,body.cursive .tile,body.cursive .model,body.cursive .ph{
 <header>
   <a class="home" href="../../../index.html#cp">← CP</a>
   <h1>✏️ Dictée</h1>
+  <div class="seg" role="group" aria-label="Activité" id="modes">
+    <button data-m="mots" class="on">🔤 Mots</button>
+    <button data-m="phrases">📝 Phrases</button>
+  </div>
   <div class="seg" role="group" aria-label="Écriture">
     <button id="fScript" class="on">script</button>
     <button id="fCursive" class="cur">cursive</button>
@@ -83,7 +98,7 @@ body.cursive .slot span,body.cursive .tile,body.cursive .model,body.cursive .ph{
 <main id="main"></main>
 <script src="../../../assets/reglages.js?v=10"></script>
 <script src="../../../assets/illus.js?v=7"></script>
-<script src="../../../assets/gestes.js?v=1"></script>
+<script src="../../../assets/gestes.js?v=3"></script>
 <script>
 /* DONNEES */
 /* Facile : syllabes consonne + voyelle (pa, li…) et voyelle + consonne (il, or…) */
@@ -98,29 +113,56 @@ const MOTS = [
   {m:"moto",e:"🏍️"},{m:"vélo",e:"🚲"},{m:"lama",e:"🦙"},{m:"lune",e:"🌙"},{m:"pile",e:"🔋"},{m:"rame",e:"🚣"},
   {m:"rose",e:"🌹"},{m:"note",e:"🎵"},{m:"salade",e:"🥗"},{m:"tomate",e:"🍅"},{m:"pirate",e:"🏴‍☠️"},{m:"tulipe",e:"🌷"},
   {m:"malade",e:"🤒"},{m:"tipi",e:"⛺"},{m:"épée",e:"🗡️"},{m:"télé",e:"📺"},{m:"fusée",e:"🚀"},{m:"tortue",e:"🐢"},
-  {m:"midi",e:"🕛"},{m:"radio",e:"📻"},{m:"olive",e:"🫒"},{m:"sardine",e:"🐟"},{m:"papa",e:"👨"},{m:"ami",e:"🤝"}
+  {m:"midi",e:"🕛"},{m:"radio",e:"📻"},{m:"olive",e:"🫒"},{m:"sardine",e:"🐟"},{m:"papa",e:"👨"},{m:"ami",e:"🤝"},
+  {m:"banane",e:"🍌"},{m:"cabane",e:"🛖"},{m:"canari",e:"🐤"},{m:"judo",e:"🥋"},{m:"limace",e:"🐌"},{m:"piano",e:"🎹"},
+  {m:"puma",e:"🐆"},{m:"pyjama",e:"",dit:"un pyjama"},{m:"robe",e:"👗"},{m:"samedi",e:"📅"},{m:"sirène",e:"🧜"},{m:"vipère",e:"🐍"},
+  {m:"zèbre",e:"🦓"},{m:"livre",e:"📖"},{m:"arbre",e:"🌳"},{m:"table",e:"",dit:"la table"},{m:"poule",e:"🐔"},{m:"mouton",e:"🐑"},
+  {m:"bonbon",e:"🍬"},{m:"maman",e:"👩"},{m:"lapin",e:"🐰"},{m:"sapin",e:"🎄"},{m:"jardin",e:"🏡"},{m:"dragon",e:"🐉"},
+  {m:"melon",e:"🍈"},{m:"citron",e:"🍋"},{m:"ballon",e:"🎈"},{m:"poisson",e:"🐠"},{m:"étoile",e:"⭐"},{m:"voiture",e:"🚗"},
+  {m:"vache",e:"🐄"},{m:"fourmi",e:"🐜"},{m:"chameau",e:"🐫"},{m:"girafe",e:"🦒"},{m:"cheval",e:"🐴"},{m:"bateau",e:"⛵"},
+  {m:"gâteau",e:"🎂"},{m:"carotte",e:"🥕"},{m:"pantalon",e:"👖"},{m:"crocodile",e:"🐊"},{m:"valise",e:"🧳"},{m:"panda",e:"🐼"},
+  {m:"fromage",e:"🧀"},{m:"orange",e:"🍊"},{m:"lion",e:"🦁"},{m:"tigre",e:"🐅"},{m:"bus",e:"🚌"},{m:"tasse",e:"☕"},
+  {m:"sac",e:"🎒"},{m:"bol",e:"🥣"},{m:"pomme",e:"🍎"},{m:"domino",e:"",dit:"un domino"},{m:"dinosaure",e:"🦕"},{m:"moulin",e:"",dit:"un moulin"}
 ];
 /* Difficile : lettre muette à la fin (dit = ce que la tablette prononce) */
 const MUETS = [
   {m:"rat",e:"🐀"},{m:"nid",e:"🪺"},{m:"lit",e:"🛏️"},{m:"riz",e:"🍚"},{m:"tard",e:"",dit:"tard. Il est tard."},
   {m:"tapis",e:"",dit:"un tapis"},{m:"radis",e:"",dit:"un radis"},{m:"souris",e:"🐭"},{m:"sirop",e:"",dit:"le sirop"},
   {m:"robot",e:"🤖"},{m:"pot",e:"🪴"},{m:"mot",e:"",dit:"un mot"},{m:"dos",e:"",dit:"le dos"},{m:"petit",e:"",dit:"petit. Un petit rat."},
-  {m:"chat",e:"🐱"},{m:"chocolat",e:"🍫"},{m:"pas",e:"👣"},{m:"salut",e:"👋",dit:"salut !"},{m:"repas",e:"🍽️"},{m:"tricot",e:"🧶"}
+  {m:"chat",e:"🐱"},{m:"chocolat",e:"🍫"},{m:"pas",e:"👣"},{m:"salut",e:"👋",dit:"salut !"},{m:"repas",e:"🍽️"},{m:"tricot",e:"🧶"},
+  {m:"loup",e:"🐺"},{m:"dent",e:"🦷"},{m:"éléphant",e:"🐘"},{m:"lait",e:"🥛"},{m:"bras",e:"💪"},{m:"gros",e:"",dit:"gros. Un gros chat."},
+  {m:"chaud",e:"🔥"},{m:"bois",e:"🪵"},{m:"escargot",e:"🐌"},{m:"abricot",e:"",dit:"un abricot"},{m:"canard",e:"🦆"},{m:"renard",e:"🦊"},
+  {m:"crapaud",e:"🐸"},{m:"vent",e:"🌬️"},{m:"serpent",e:"🐍"},{m:"enfant",e:"🧒"},{m:"avocat",e:"🥑"},{m:"sport",e:"⚽"}
 ].map(x => Object.assign(x, { muette:true }));
 /* Difficile : petits mots outils, dits dans une phrase (et / est, la / là s'entendent pareil) */
 const OUTILS = [
   {m:"et",ph:"Papa ___ maman."},{m:"est",ph:"Le chat ___ sur le lit."},{m:"la",ph:"Il a vu ___ lune."},
   {m:"le",ph:"Il a vu ___ rat."},{m:"il",ph:"Le soir, ___ lit."},{m:"un",ph:"Il y a ___ nid."},
   {m:"une",ph:"Il y a ___ pomme."},{m:"sur",ph:"Le pot est ___ la table."},{m:"dans",ph:"Le rat est ___ le nid."},
-  {m:"pour",ph:"C'est ___ papa."},{m:"elle",ph:"Lila rit, ___ est contente."},{m:"lui",ph:"Ce vélo est à ___."}
+  {m:"pour",ph:"C'est ___ papa."},{m:"elle",ph:"Lila rit, ___ est contente."},{m:"lui",ph:"Ce vélo est à ___."},
+  {m:"avec",ph:"Je joue ___ Tom."},{m:"mais",ph:"Il pleut, ___ il fait chaud."},{m:"sous",ph:"Le chat dort ___ la table."},
+  {m:"mon",ph:"C'est ___ vélo."},{m:"les",ph:"Il a vu ___ poules."},{m:"des",ph:"Il y a ___ pommes."},
+  {m:"ma",ph:"C'est ___ robe."},{m:"au",ph:"Tom va ___ parc."},{m:"tu",ph:"Est-ce que ___ viens ?"},
+  {m:"je",ph:"Moi, ___ lis."},{m:"nous",ph:"Papa et moi, ___ jouons."},{m:"ou",ph:"Un chat ___ un chien ?"},{m:"qui",ph:"Je sais ___ est là."}
 ];
 const POOL = { facile:SYLLABES, moyen:MOTS, difficile:MUETS.concat(OUTILS) };
+/* Mode Phrases : la tablette dit la phrase, l'enfant l'écrit mot par mot (avec la majuscule) */
+const PHRASES = {
+  facile: ["Papa a un vélo.","Le rat dort.","Lila a une moto.","Le chat rit.","La lune est là.","Tom a un ami.","Papa lit.",
+    "Le lama a soif.","Il a une tulipe.","Léa a un sac.","Le bus est là.","Tom a un bol."],
+  moyen: ["Le chat est sur le lit.","Papa a une moto rouge.","Le nid est dans le sapin.","Maman a une robe.","Le lapin mange une carotte.",
+    "La poule est dans le jardin.","Le loup a vu le mouton.","Lila joue avec le ballon.","Le bateau est sur le lac.","Tom a une banane.",
+    "Le canari est dans la cabane.","La vache est dans le pré."],
+  difficile: ["Le petit chat dort sur le tapis.","Le renard et le loup sont dans le bois.","Maman met le chocolat sur la table.",
+    "Les enfants jouent avec le ballon.","Le crapaud est dans la mare.","Papa lit un livre à Lila.","Le serpent dort sous le lit.",
+    "Il fait chaud dans le salon.","Mon ami a un gros chat.","Les souris mangent du fromage.","Le dinosaure a des dents.","Le canard nage sur le lac."]
+};
 const PIEGES = { facile:2, moyen:3, difficile:3 };
 /* ce que dit la tablette */
-const aDire = q => q.ph ? q.ph.replace("___", q.m) : (q.dit || q.m);
+const aDire = q => q.ph && !q.phrase ? q.ph.replace("___", q.m) : (q.dit || q.m);
 /* lettres pièges : jamais une lettre du mot */
 function pieges(mot, n, hasard = Math.random){
-  const dispo = "aeéioulrstpnm".split("").filter(c => !mot.includes(c));
+  const dispo = "aeéioulrstpnm".split("").filter(c => !mot.toLowerCase().includes(c));
   const out = [];
   while (out.length < n && dispo.length) out.push(dispo.splice(Math.floor(hasard()*dispo.length),1)[0]);
   return out;
@@ -136,12 +178,34 @@ const SONS = {
   souris:"s ou r i [s]", sirop:"s i r o [p]", robot:"r o b o [t]", pot:"p o [t]", mot:"m o [t]", dos:"d o [s]", petit:"p e t i [t]",
   chat:"ch a [t]", chocolat:"ch o c o l a [t]", pas:"p a [s]", salut:"s a l u [t]", repas:"r e p a [s]", tricot:"t r i c o [t]",
   et:"et:é", est:"est:è", la:"l a", le:"l e", il:"i l", un:"un:in", une:"u n [e]", sur:"s u r", dans:"d an [s]", pour:"p ou r",
-  elle:"e:è ll:l [e]", lui:"l u i", or:"o r"
+  elle:"e:è ll:l [e]", lui:"l u i", or:"o r",
+  banane:"b a n a n [e]", cabane:"c a b a n [e]", canari:"c a n a r i", judo:"j u d o", limace:"l i m a c:s [e]", piano:"p i a n o",
+  puma:"p u m a", pyjama:"p y:i j a m a", robe:"r o b [e]", samedi:"s a m e d i", sirène:"s i r è n [e]", vipère:"v i p è r [e]",
+  zèbre:"z è b r [e]", livre:"l i v r [e]", arbre:"a r b r [e]", table:"t a b l [e]", poule:"p ou l [e]", mouton:"m ou t on",
+  bonbon:"b on b on", maman:"m a m an", lapin:"l a p in", sapin:"s a p in", jardin:"j a r d in", dragon:"d r a g on",
+  melon:"m e l on", citron:"c:s i t r on", ballon:"b a ll:l on", poisson:"p oi ss:s on", étoile:"é t oi l [e]", voiture:"v oi t u r [e]",
+  vache:"v a ch [e]", fourmi:"f ou r m i", chameau:"ch a m eau:o", girafe:"g:j i r a f [e]", cheval:"ch e v a l", bateau:"b a t eau:o",
+  gâteau:"g â:a t eau:o", carotte:"c a r o tt:t [e]", pantalon:"p an t a l on", crocodile:"c r o c o d i l [e]", valise:"v a l i s:z [e]",
+  panda:"p an d a", fromage:"f r o m a g:j [e]", orange:"o r an g:j [e]", lion:"l i on", tigre:"t i g r [e]", bus:"b u s", tasse:"t a ss:s [e]",
+  sac:"s a c", bol:"b o l", pomme:"p o mm:m [e]", domino:"d o m i n o", dinosaure:"d i n o s:z au:o r [e]", moulin:"m ou l in",
+  loup:"l ou [p]", dent:"d en:an [t]", éléphant:"é l é ph:f an [t]", lait:"l ai:è [t]", bras:"b r a [s]", gros:"g r o [s]",
+  chaud:"ch au:o [d]", bois:"b oi [s]", escargot:"e:è s c a r g o [t]", abricot:"a b r i c o [t]", canard:"c a n a r [d]",
+  renard:"r e n a r [d]", crapaud:"c r a p au:o [d]", vent:"v en:an [t]", serpent:"s e:è r p en:an [t]", enfant:"en:an f an [t]",
+  avocat:"a v o c a [t]", sport:"s p o r [t]",
+  avec:"a v e:è c", mais:"m ai:è [s]", sous:"s ou [s]", mon:"m on", les:"l es:é", des:"d es:é", ma:"m a", au:"au:o", tu:"t u",
+  je:"j e", nous:"n ou [s]", ou:"ou", qui:"qu:c i",
+  /* mots des phrases */
+  a:"a", à:"à:a", dort:"d o r [t]", rit:"r i [t]", là:"l à:a", tom:"t o m", lila:"l i l a", léa:"l é a", soif:"s oi f",
+  rouge:"r ou g:j [e]", mange:"m an g:j [e]", vu:"v u", joue:"j ou [e]", lac:"l a c", pré:"p r é", sont:"s on [t]", met:"m e:è [t]",
+  enfants:"en:an f an [t] [s]", jouent:"j ou [e] [n] [t]", mare:"m a r [e]", fait:"f ai:è [t]", salon:"s a l on", souris:"s ou r i [s]",
+  mangent:"m an g:j [e] [n] [t]", du:"d u", dents:"d en:an [t] [s]", nage:"n a g:j [e]"
 };
 /* les sons d'un mot : [{ g:lettres écrites, id:geste ou null si muet }] ; syllabes : consonne + voyelle */
 function sonsDe(m){
-  const t = SONS[m] || (m.length === 2 ? m[0]+" "+m[1] : null); if (!t) return null;
-  return t.split(" ").map(x => x[0]==="[" ? { g:x.slice(1,-1), id:null } : x.includes(":") ? { g:x.split(":")[0], id:x.split(":")[1] } : { g:x, id:x });
+  const t = SONS[m] || SONS[m.toLowerCase()] || (m.length === 2 ? m[0]+" "+m[1] : null); if (!t) return null;
+  const r = t.split(" ").map(x => x[0]==="[" ? { g:x.slice(1,-1), id:null } : x.includes(":") ? { g:x.split(":")[0], id:x.split(":")[1] } : { g:x, id:x });
+  if (m[0] !== m[0].toLowerCase()) r[0].g = m[0] + r[0].g.slice(1);   // la majuscule du début de phrase
+  return r;
 }
 /* FIN DONNEES */
 
@@ -158,7 +222,9 @@ const R = Reglages.init({ key: KEY, onChange: () => partie(), niveaux: {
   facile: "Des syllabes : pa, li, mo, té… et il, or. 2 lettres pièges.",
   moyen: "Des mots simples : lune, moto, tomate, pirate… 3 lettres pièges.",
   difficile: "Des mots avec une lettre muette à la fin (rat, nid, riz, tapis…) et des petits mots outils (et, est, la, sur…)." } });
-const T = () => R().questions;
+let mode = lsGet(KEY+"-mode") === "phrases" ? "phrases" : "mots";
+/* une phrase = plusieurs mots : moitié moins de questions */
+const T = () => mode === "phrases" ? Math.max(3, Math.ceil(R().questions/2)) : R().questions;
 
 function setLook(c){ document.body.classList.toggle("cursive",c); $("#fScript").classList.toggle("on",!c); $("#fCursive").classList.toggle("on",c);
   let l={}; try{ l=JSON.parse(lsGet("lecture-adrien-v1-look"))||{} }catch(e){} l.cursive=c; lsSet("lecture-adrien-v1-look",JSON.stringify(l)) }
@@ -174,7 +240,9 @@ function partie(){
   Reglages.stop(); serie++;
   jeu = { tour:0, res:[], neuf:Reglages.sansDoublon() };
   /* un premier toucher permet à la tablette de parler (iPad) */
-  $("#main").innerHTML = '<div class="end"><h2>✏️ Dictée</h2><p class="consigne">Écoute bien, puis écris avec les lettres.</p>'+
+  document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
+  $("#main").innerHTML = '<div class="end"><h2>'+(mode==="phrases"?"📝 Dictée de phrases":"✏️ Dictée")+'</h2><p class="consigne">'+
+    (mode==="phrases"?"Écoute la phrase, puis écris-la mot par mot.":"Écoute bien, puis écris avec les lettres.")+'</p>'+
     '<button class="go" id="bGo">▶ Commencer</button></div>';
   $("#bGo").onclick = tour;
 }
@@ -186,13 +254,52 @@ function modele(q){
 function tour(){
   if (jeu.tour >= T()) return fin();
   const niv = R().niveau;
-  const q = jeu.neuf(() => pick(POOL[niv]), x => x.m);
+  const compter = ok => { jeu.res[jeu.tour] = ok; jeu.tour++; plusTard(tour, ok ? 1800 : 3000) };
+  if (mode === "phrases") {
+    const ph = jeu.neuf(() => pick(PHRASES[niv]), x => x);
+    const mots = ph.replace(/[.!?]$/, "").split(" ");
+    let i = 0, sansFaute = true;
+    const motSuivant = () => {
+      const avant = mots.slice(0, i).join(" "), apres = i < mots.length - 1 ? " …" : ph.slice(-1);
+      ecrire({ m:mots[i], ph:(avant ? avant+" " : "")+"___"+apres, phrase:ph, etape:(i+1)+" / "+mots.length,
+               dit: i === 0 ? ph+" … Écris le premier mot : "+mots[i]+"." : "Écris : "+mots[i]+"." }, niv, ok => {
+        sansFaute = sansFaute && ok; i++;
+        if (i < mots.length) return plusTard(motSuivant, ok ? 900 : 2400);
+        plusTard(() => Reglages.parler(ph, "consigne"), 800);   // la phrase entière, relue à la fin
+        compter(sansFaute);
+      });
+    };
+    return motSuivant();
+  }
+  ecrire(jeu.neuf(() => pick(POOL[niv]), x => x.m), niv, compter);
+}
+/* écrire un mot avec les lettres ; suite(true) si aucune erreur */
+function ecrire(q, niv, suite){
   const lettres = [...q.m];
   const sons = sonsDe(q.m);
   /* à quelle place du mot commence chaque son */
   const debut = []; if (sons) { let k = 0; sons.forEach((x,i) => { debut.push(k); k += x.g.length }) }
   const sonA = p => sons ? sons.reduce((r,x,i) => debut[i] <= p ? i : r, 0) : -1;
   /* les gestes du mot (tout le mot, ou un seul son quand l'enfant se trompe) */
+  /* la séquence : chaque geste en grand, l'un après l'autre, la voix dit le son ; puis le mot entier */
+  let film = 0;
+  const sequence = () => {
+    if (!sons) return;
+    const id = ++film, ici = serie;
+    const vivant = () => id === film && ici === serie && !fini;
+    const pts = '<div class="points">'+sons.map((x,i) => '<span data-i="'+i+'">'+esc(x.g)+'</span>').join("")+'</div>';
+    $("#gestes").innerHTML = '<div class="scene"><div id="scene1"></div>'+pts+'</div>';
+    const montrer = i => {
+      if (!vivant()) return;
+      if (i >= sons.length) { gestes(); Reglages.parler(aDire(q), "consigne"); return }
+      const x = sons[i];
+      $("#scene1").innerHTML = (x.id ? Gestes.carte(x.id, { petit:true }) : Gestes.muet(x.g)).replace('class="gs-', 'class="entre gs-');
+      document.querySelectorAll(".points span").forEach((p,k) => p.className = k === i ? "on" : k < i ? "fait" : "");
+      if (x.id) Reglages.parler(Gestes.trouver(x.id).dit, "consigne");
+      setTimeout(() => montrer(i+1), x.id ? 1500 : 1100);
+    };
+    montrer(0);
+  };
   const gestes = seul => {
     if (!sons) return;
     const liste = seul === undefined ? sons.map((x,i) => i) : [seul];
@@ -200,9 +307,9 @@ function tour(){
   };
   const tuiles = shuffle([...lettres, ...pieges(q.m, PIEGES[niv])]);
   let pos = 0, erreurs = 0, fini = false;
-  const dire = () => Reglages.parler(q.ph ? "Écris le mot qui manque : " + aDire(q) : aDire(q), "consigne");
+  const dire = () => Reglages.parler(q.ph && !q.phrase ? "Écris le mot qui manque : " + aDire(q) : aDire(q), "consigne");
   $("#main").innerHTML = etoiles() +
-    '<p class="consigne">'+(q.ph ? "Écoute la phrase et écris le petit mot qui manque" : "Écoute et écris "+(niv==="facile"?"la syllabe":"le mot"))+'</p>' +
+    '<p class="consigne">'+(q.phrase ? "Écris la phrase, mot par mot ("+q.etape+")" : q.ph ? "Écoute la phrase et écris le petit mot qui manque" : "Écoute et écris "+(niv==="facile"?"la syllabe":"le mot"))+'</p>' +
     '<div class="haut"><button class="listen" id="bSay" aria-label="Réécouter">🔊</button>'+(q.e?'<div class="pic">'+q.e+'</div>':'')+
       (sons ? '<button class="bGestes" id="bGestes">🤟 Gestes</button>' : '')+'</div>' +
     '<div class="gestes" id="gestes"></div>' +
@@ -216,12 +323,11 @@ function tour(){
   const terminer = ok => {
     fini = true; Reglages.stop(); montrer();
     document.querySelectorAll(".tile").forEach(t => t.disabled = true);
-    jeu.res[jeu.tour] = ok; jeu.tour++;
-    plusTard(tour, ok ? 1800 : 3000);
+    suite(ok);
   };
   draw();
   $("#bSay").onclick = dire;
-  if (sons) $("#bGestes").onclick = () => { if ($("#gestes").innerHTML) $("#gestes").innerHTML = ""; else gestes() };
+  if (sons) $("#bGestes").onclick = sequence;   // à chaque appui, les gestes défilent depuis le début
   plusTard(dire, 300);
   Reglages.chrono(() => {
     if (fini) return;
@@ -250,17 +356,18 @@ function tour(){
     $("#astuce").textContent = "Pas « "+c+" ». "+aide;
     Reglages.parler("Non. "+aide+" Écoute bien : "+aDire(q), "erreur");
     if (erreurs >= 2) montrer();   // après 2 erreurs, le mot s'affiche pour aider
-    if (sons) gestes(sonA(pos));     // le geste du son attendu (ou « on ne l'entend pas »)
+    if (sons) { film++; gestes(sonA(pos)) }   // le geste du son attendu (ou « on ne l'entend pas »)
   });
 }
 function fin(){
   Reglages.stop();
-  const T_=T(), n=jeu.res.filter(Boolean).length, k=KEY+"-best-"+R().niveau, best=Math.max(n,+(lsGet(k)||0)); lsSet(k,best);
+  const T_=T(), n=jeu.res.filter(Boolean).length, k=KEY+"-best-"+(mode==="phrases"?"ph-":"")+R().niveau, best=Math.max(n,+(lsGet(k)||0)); lsSet(k,best);
   const msg = n===T_ ? "Parfait ! 🎉" : n>=T_*.7 ? "Très bien !" : n>=T_/2 ? "Bien !" : "On continue !";
   $("#main").innerHTML='<div class="end"><h2>'+msg+'</h2><div class="big">'+n+' / '+T_+' ⭐</div>'+
     '<p class="hint">Écrits sans erreur · Record : '+best+' / '+T_+'</p><button class="go" id="bAgain">▶ Rejouer</button></div>';
   $("#bAgain").onclick=partie;
 }
+document.querySelectorAll("#modes button").forEach(b => b.onclick = () => { mode = b.dataset.m; lsSet(KEY+"-mode", mode); partie() });
 partie();
 </script>
 </body>

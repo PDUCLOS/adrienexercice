@@ -21,7 +21,7 @@
     { id:"u",  son:"u",  graphies:["u"],            dit:"u",  mot:"lune",   texte:"Je lève deux doigts.", mains:[{ f:"deux", at:"devant" }] },
     { id:"é",  son:"é",  graphies:["é","er","ez"],  dit:"é",  mot:"télé",   texte:"Ma main penche en avant, comme l'accent de é.", mains:[{ f:"plate", at:"devant", r:35 }], mv:"avant" },
     { id:"è",  son:"è",  graphies:["è","ê","ai","ei","et"], dit:"è", mot:"père", texte:"Ma main penche en arrière, comme l'accent de è.", mains:[{ f:"plate", at:"devant", r:-35 }], mv:"arriere" },
-    { id:"e",  son:"e",  graphies:["e"],            dit:"e",  mot:"petit",  texte:"Ma main fait un creux.", mains:[{ f:"creux", at:"devant" }] },
+    { id:"e",  son:"e",  graphies:["e"],            dit:"e",  mot:"petit",  texte:"Ma main fait un creux, comme pour boire de l'eau.", mains:[{ f:"creux", at:[106,170] }] },
     { id:"eu", son:"eu", graphies:["eu","œu"],      dit:"eu", mot:"feu",    texte:"Mon pouce passe entre mes doigts.", mains:[{ f:"pouce", at:"devant" }] },
     { id:"ou", son:"ou", graphies:["ou"],           dit:"ou", mot:"loup",   texte:"Je fais le rond du o et les deux doigts du u.", mains:[{ f:"rond", at:"devant" },{ f:"deux", at:"devantD" }] },
     { id:"on", son:"on", graphies:["on","om"],      dit:"on", mot:"ballon", texte:"Je pose le rond du o sur mon nez.", mains:[{ f:"rond", at:"nez" }] },
@@ -29,22 +29,22 @@
     { id:"in", son:"in", graphies:["in","im","ain","ein","un"], dit:"in", mot:"lapin", texte:"Je pose le doigt du i debout contre mon nez.", mains:[{ f:"index", at:"nezG", r:8 }] },
     { id:"oi", son:"oi", graphies:["oi"],           dit:"oi", mot:"roi",    texte:"Mes doigts se touchent, puis s'ouvrent.", mains:[{ f:"pince", at:"devant" }], mv:"ouvre" },
     // consonnes
-    { id:"f",  son:"f",  graphies:["f","ph"],       dit:"ffff", mot:"fée",  texte:"Je frotte fort mes mains.", mains:[{ f:"plate", at:[92,190], r:70 },{ f:"plate", at:[128,190], r:-70 }], mv:"frotte" },
-    { id:"s",  son:"s",  graphies:["s","ss","c","ç"], dit:"ssss", mot:"sac", texte:"Je dessine un S avec mon doigt.", mains:[{ f:"index", at:"devant" }], mv:"S" },
-    { id:"ch", son:"ch", graphies:["ch"],           dit:"chhh", mot:"chat", texte:"Je tiens mes joues.", mains:[{ f:"ouverte", at:"joueG", r:-20 },{ f:"ouverte", at:"joueD", r:20 }] },
-    { id:"v",  son:"v",  graphies:["v"],            dit:"vvvv", mot:"vélo", texte:"Mes deux mains font un V.", mains:[{ f:"plate", at:[98,196], r:-24 },{ f:"plate", at:[122,196], r:24 }] },
-    { id:"z",  son:"z",  graphies:["z","s"],        dit:"zzzz", mot:"zoo",  texte:"Mon doigt vole en zigzag, comme un moustique.", mains:[{ f:"index", at:"devant", r:-20 }], mv:"zigzag" },
-    { id:"j",  son:"j",  graphies:["j","g"],        dit:"jjjj", mot:"jupe", texte:"Je fais un petit point sur ma joue.", mains:[{ f:"index", at:"joueG", r:40 }], mv:"point" },
-    { id:"l",  son:"l",  graphies:["l"],            dit:"llll", mot:"lune", texte:"Mon doigt est devant ma bouche, ma langue chante l.", mains:[{ f:"index", at:"bouche" }] },
-    { id:"r",  son:"r",  graphies:["r"],            dit:"rrrr", mot:"rat",  texte:"Je montre ma gorge.", mains:[{ f:"index", at:"gorge", r:0 }] },
-    { id:"m",  son:"m",  graphies:["m"],            dit:"mmmm", mot:"maman", texte:"Je pose trois doigts, puis je les lève.", mains:[{ f:"trois", at:"devantBas" }], mv:"monte" },
-    { id:"n",  son:"n",  graphies:["n"],            dit:"nnnn", mot:"nid",  texte:"Je pose mon doigt couché sur mon nez.", mains:[{ f:"index", at:"nez", r:70 }] },
-    { id:"p",  son:"p",  graphies:["p"],            dit:"p",    mot:"papa", texte:"Je ferme le poing, puis j'ouvre la main.", mains:[{ f:"poing", at:"devant" }], mv:"ouvre" },
-    { id:"t",  son:"t",  graphies:["t"],            dit:"t",    mot:"tapis", texte:"Mon pouce et mon doigt se touchent, puis s'ouvrent.", mains:[{ f:"pince", at:"devant", r:-15 }], mv:"ouvre" },
-    { id:"c",  son:"c",  graphies:["c","qu","k"],   dit:"k",    mot:"coq",  texte:"Mon doigt montre le fond de ma bouche.", mains:[{ f:"index", at:"bouche", r:70 }] },
-    { id:"b",  son:"b",  graphies:["b"],            dit:"b",    mot:"bébé", texte:"Mon poing est sur mon ventre, puis je l'ouvre.", mains:[{ f:"poing", at:"ventre" }], mv:"ouvre" },
-    { id:"d",  son:"d",  graphies:["d"],            dit:"d",    mot:"dos",  texte:"Mon poing se ferme dans mon dos.", mains:[{ f:"poing", at:"dos" }] },
-    { id:"g",  son:"g",  graphies:["g","gu"],       dit:"gue",  mot:"gare", texte:"Je montre ma bouche, puis ma gorge.", mains:[{ f:"index", at:"menton", r:30 }], mv:"descend" }
+    { id:"f",  son:"f",  graphies:["f","ph"],       dit:"feu", mot:"fée",  texte:"Je frotte fort mes mains.", mains:[{ f:"plate", at:[92,190], r:70 },{ f:"plate", at:[128,190], r:-70 }], mv:"frotte" },
+    { id:"s",  son:"s",  graphies:["s","ss","c","ç"], dit:"seu", mot:"sac", texte:"Je dessine un S avec mon doigt.", mains:[{ f:"index", at:"devant" }], mv:"S" },
+    { id:"ch", son:"ch", graphies:["ch"],           dit:"cheu", mot:"chat", texte:"Je tiens mes joues.", mains:[{ f:"ouverte", at:"joueG", r:-20 },{ f:"ouverte", at:"joueD", r:20 }] },
+    { id:"v",  son:"v",  graphies:["v"],            dit:"veu", mot:"vélo", texte:"Mes deux mains font un V.", mains:[{ f:"plate", at:[98,196], r:-24 },{ f:"plate", at:[122,196], r:24 }] },
+    { id:"z",  son:"z",  graphies:["z","s"],        dit:"zeu", mot:"zoo",  texte:"Mon doigt vole en zigzag, comme un moustique.", mains:[{ f:"index", at:"devant", r:-20 }], mv:"zigzag" },
+    { id:"j",  son:"j",  graphies:["j","g"],        dit:"jeu", mot:"jupe", texte:"Je fais un petit point sur ma joue.", mains:[{ f:"index", at:"joueG", r:40 }], mv:"point" },
+    { id:"l",  son:"l",  graphies:["l"],            dit:"leu", mot:"lune", texte:"Mon doigt est devant ma bouche, ma langue chante l.", mains:[{ f:"index", at:"bouche" }] },
+    { id:"r",  son:"r",  graphies:["r"],            dit:"reu", mot:"rat",  texte:"Je montre ma gorge.", mains:[{ f:"index", at:"gorge", r:0 }] },
+    { id:"m",  son:"m",  graphies:["m"],            dit:"meu", mot:"maman", texte:"Je pose trois doigts, puis je les lève.", mains:[{ f:"trois", at:"devantBas" }], mv:"monte" },
+    { id:"n",  son:"n",  graphies:["n"],            dit:"neu", mot:"nid",  texte:"Je pose mon doigt couché sur mon nez.", mains:[{ f:"index", at:"nez", r:70 }] },
+    { id:"p",  son:"p",  graphies:["p"],            dit:"peu",    mot:"papa", texte:"Je ferme le poing, puis j'ouvre la main.", mains:[{ f:"poing", at:"devant" }], mv:"ouvre" },
+    { id:"t",  son:"t",  graphies:["t"],            dit:"teu",    mot:"tapis", texte:"Mon pouce et mon doigt se touchent, puis s'ouvrent.", mains:[{ f:"pince", at:"devant", r:-15 }], mv:"ouvre" },
+    { id:"c",  son:"c",  graphies:["c","qu","k"],   dit:"keu",    mot:"coq",  texte:"Mon doigt montre le fond de ma bouche.", mains:[{ f:"index", at:"bouche", r:70 }] },
+    { id:"b",  son:"b",  graphies:["b"],            dit:"beu",    mot:"bébé", texte:"Mon poing est sur mon ventre, puis je l'ouvre.", mains:[{ f:"poing", at:"ventre" }], mv:"ouvre" },
+    { id:"d",  son:"d",  graphies:["d"],            dit:"deu",    mot:"dos",  texte:"Mon poing se ferme dans mon dos.", mains:[{ f:"poing", at:"dos" }] },
+    { id:"g",  son:"g",  graphies:["g","gu"],       dit:"gueu",  mot:"gare", texte:"Je montre ma bouche, puis ma gorge.", mains:[{ f:"index", at:"menton", r:30 }], mv:"descend" }
   ];
 
   /* ---------- l'avatar ---------- */
@@ -78,7 +78,10 @@
       case "deux":    d = doigt(-11,16)+doigt(11,16)+paume; break;
       case "trois":   d = doigt(-15,14)+doigt(0,15)+doigt(15,14)+paume; break;
       case "rond":    d = '<circle cx="0" cy="-12" r="11" fill="none" stroke="'+peau+'" stroke-width="7"/><circle cx="0" cy="-12" r="11" fill="none" stroke="#00000030" stroke-width="1"/>'+paume; break;
-      case "creux":   d = '<path d="M-14 -16 Q0 14 14 -16" fill="none" stroke="'+peau+'" stroke-width="9" stroke-linecap="round"/>'; break;
+      case "creux":   d = '<path d="M-17 -8 Q-17 12 0 12 Q17 12 17 -8 Q9 -2 0 -2 Q-9 -2 -17 -8Z" '+o+'/>'+   // main en coupe, paume vers le ciel
+                          '<path d="M-17 -8 Q-9 -2 0 -2 Q9 -2 17 -8" fill="none" stroke="#00000055" stroke-width="1.4"/>'+
+                          '<path d="M-9 1 Q-8 8 -4 10 M-2 1 Q-1 9 2 11 M6 0 Q7 7 9 9" fill="none" stroke="#00000030" stroke-width="1"/>'+
+                          '<rect x="-21" y="-16" width="6" height="14" rx="3" transform="rotate(-20 -18 -8)" '+o+'/>'; break;
       case "pouce":   d = paume+'<circle cx="0" cy="-10" r="4" '+o+'/><path d="M-6 -3 h12 M-6 2 h12" stroke="#00000030" stroke-width="1.2"/>'; break;
       case "pince":   d = doigt(14,15)+doigt(-30,11)+paume+'<circle cx="-2" cy="-20" r="2.5" fill="#e8590c"/>'; break;
       case "plate":   d = '<rect x="-7" y="-20" width="14" height="32" rx="6" '+o+'/>'; break;
