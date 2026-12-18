@@ -63,6 +63,11 @@ body.cursive .slot span,body.cursive .tile,body.cursive .model,body.cursive .ph{
 .big{font-size:clamp(50px,9vw,80px);font-weight:700}
 .go{background:var(--accent);color:var(--on-accent);padding:18px 30px;border-radius:18px;font-size:26px;font-weight:700;box-shadow:var(--shadow);min-height:70px}
 .hint{color:var(--muted);font-size:15px;text-align:center;margin:0}
+.gestes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.gestes .gs-carte,.gestes .gs-muet{width:clamp(78px,11vh,112px)}
+.gestes .gs-carte.cur{outline:4px solid var(--accent)}
+.gestes .gs-muet{font-size:13px;padding:8px}.gestes .gs-muet b{font-size:34px}
+.bGestes{font-size:clamp(20px,3vh,26px);padding:10px 16px;border-radius:16px;background:var(--chip);font-weight:700}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -76,8 +81,9 @@ body.cursive .slot span,body.cursive .tile,body.cursive .model,body.cursive .ph{
   </div>
 </header>
 <main id="main"></main>
-<script src="../../../assets/reglages.js?v=9"></script>
+<script src="../../../assets/reglages.js?v=10"></script>
 <script src="../../../assets/illus.js?v=7"></script>
+<script src="../../../assets/gestes.js?v=1"></script>
 <script>
 /* DONNEES */
 /* Facile : syllabes consonne + voyelle (pa, li…) et voyelle + consonne (il, or…) */
@@ -118,6 +124,24 @@ function pieges(mot, n, hasard = Math.random){
   const out = [];
   while (out.length < n && dispo.length) out.push(dispo.splice(Math.floor(hasard()*dispo.length),1)[0]);
   return out;
+}
+/* Les sons de chaque mot, pour les gestes Borel-Maisonny (un geste = un son).
+   « s:z » = on écrit s, on fait le geste du z ; [e] = lettre muette (pas de geste). */
+const SONS = {
+  moto:"m o t o", vélo:"v é l o", lama:"l a m a", lune:"l u n [e]", pile:"p i l [e]", rame:"r a m [e]", rose:"r o s:z [e]",
+  note:"n o t [e]", salade:"s a l a d [e]", tomate:"t o m a t [e]", pirate:"p i r a t [e]", tulipe:"t u l i p [e]", malade:"m a l a d [e]",
+  tipi:"t i p i", épée:"é p ée:é", télé:"t é l é", fusée:"f u s:z ée:é", tortue:"t o r t u [e]", midi:"m i d i", radio:"r a d i o",
+  olive:"o l i v [e]", sardine:"s a r d i n [e]", papa:"p a p a", ami:"a m i",
+  rat:"r a [t]", nid:"n i [d]", lit:"l i [t]", riz:"r i [z]", tard:"t a r [d]", tapis:"t a p i [s]", radis:"r a d i [s]",
+  souris:"s ou r i [s]", sirop:"s i r o [p]", robot:"r o b o [t]", pot:"p o [t]", mot:"m o [t]", dos:"d o [s]", petit:"p e t i [t]",
+  chat:"ch a [t]", chocolat:"ch o c o l a [t]", pas:"p a [s]", salut:"s a l u [t]", repas:"r e p a [s]", tricot:"t r i c o [t]",
+  et:"et:é", est:"est:è", la:"l a", le:"l e", il:"i l", un:"un:in", une:"u n [e]", sur:"s u r", dans:"d an [s]", pour:"p ou r",
+  elle:"e:è ll:l [e]", lui:"l u i", or:"o r"
+};
+/* les sons d'un mot : [{ g:lettres écrites, id:geste ou null si muet }] ; syllabes : consonne + voyelle */
+function sonsDe(m){
+  const t = SONS[m] || (m.length === 2 ? m[0]+" "+m[1] : null); if (!t) return null;
+  return t.split(" ").map(x => x[0]==="[" ? { g:x.slice(1,-1), id:null } : x.includes(":") ? { g:x.split(":")[0], id:x.split(":")[1] } : { g:x, id:x });
 }
 /* FIN DONNEES */
 
@@ -164,12 +188,24 @@ function tour(){
   const niv = R().niveau;
   const q = jeu.neuf(() => pick(POOL[niv]), x => x.m);
   const lettres = [...q.m];
+  const sons = sonsDe(q.m);
+  /* à quelle place du mot commence chaque son */
+  const debut = []; if (sons) { let k = 0; sons.forEach((x,i) => { debut.push(k); k += x.g.length }) }
+  const sonA = p => sons ? sons.reduce((r,x,i) => debut[i] <= p ? i : r, 0) : -1;
+  /* les gestes du mot (tout le mot, ou un seul son quand l'enfant se trompe) */
+  const gestes = seul => {
+    if (!sons) return;
+    const liste = seul === undefined ? sons.map((x,i) => i) : [seul];
+    $("#gestes").innerHTML = liste.map(i => sons[i].id ? Gestes.carte(sons[i].id, { petit:true }).replace('class="gs-carte"', 'class="gs-carte'+(i===seul?' cur':'')+'"') : Gestes.muet(sons[i].g)).join("");
+  };
   const tuiles = shuffle([...lettres, ...pieges(q.m, PIEGES[niv])]);
   let pos = 0, erreurs = 0, fini = false;
   const dire = () => Reglages.parler(q.ph ? "Écris le mot qui manque : " + aDire(q) : aDire(q), "consigne");
   $("#main").innerHTML = etoiles() +
     '<p class="consigne">'+(q.ph ? "Écoute la phrase et écris le petit mot qui manque" : "Écoute et écris "+(niv==="facile"?"la syllabe":"le mot"))+'</p>' +
-    '<div class="haut"><button class="listen" id="bSay" aria-label="Réécouter">🔊</button>'+(q.e?'<div class="pic">'+q.e+'</div>':'')+'</div>' +
+    '<div class="haut"><button class="listen" id="bSay" aria-label="Réécouter">🔊</button>'+(q.e?'<div class="pic">'+q.e+'</div>':'')+
+      (sons ? '<button class="bGestes" id="bGestes">🤟 Gestes</button>' : '')+'</div>' +
+    '<div class="gestes" id="gestes"></div>' +
     (q.ph ? '<div class="ph">'+esc(q.ph).replace("___",'<span class="trou" id="trou">?</span>')+'</div>' : '') +
     '<div class="model" id="model"></div>' +
     '<div class="slot" id="slot"></div>' +
@@ -185,6 +221,7 @@ function tour(){
   };
   draw();
   $("#bSay").onclick = dire;
+  if (sons) $("#bGestes").onclick = () => { if ($("#gestes").innerHTML) $("#gestes").innerHTML = ""; else gestes() };
   plusTard(dire, 300);
   Reglages.chrono(() => {
     if (fini) return;
@@ -213,6 +250,7 @@ function tour(){
     $("#astuce").textContent = "Pas « "+c+" ». "+aide;
     Reglages.parler("Non. "+aide+" Écoute bien : "+aDire(q), "erreur");
     if (erreurs >= 2) montrer();   // après 2 erreurs, le mot s'affiche pour aider
+    if (sons) gestes(sonA(pos));     // le geste du son attendu (ou « on ne l'entend pas »)
   });
 }
 function fin(){

@@ -119,7 +119,7 @@
 
   /* Un écran d'exercice doit tenir sur une vue de tablette, sans défiler :
      si le contenu dépasse, on le réduit (zoom) juste ce qu'il faut. Les pages-listes défilent normalement. */
-  const LISTES = ".parents,.paroles,.books,.parcours";
+  const LISTES = ".parents,.paroles,.books,.parcours,.galerie";
   let fitRaf = 0;
   function ajuster(){
     cancelAnimationFrame(fitRaf);
